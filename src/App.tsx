@@ -175,7 +175,7 @@ function RoomApp({ address }: { address: string }) {
       ) : (
         <div className={isLeaving ? 'room-text is-leaving' : 'room-text'}>
           <DetectionBox />
-          <header className="intro">
+          <header className={step === 'done' ? 'intro' : 'intro for-screen-readers'}>
             <p className="intro-kicker">{shown.wall === 'projects' ? 'Selected work' : 'Software Engineering · Waterloo'}</p>
             <h1><a href={linkTo('')} onClick={goHome}>{shown.wall === 'projects' ? 'Projects' : profile.name}</a></h1>
             <p>{shown.wall === 'projects' ? 'Explore the demos and engineering decisions.' : profile.line}</p>

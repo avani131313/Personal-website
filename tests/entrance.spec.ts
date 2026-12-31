@@ -2,14 +2,30 @@ import { expect, test } from '@playwright/test';
 
 const mainRoom = 'Pick a screen, or scroll to move along';
 
-test('you walk to the key card, the doors open, and you reach the main room', async ({ page }) => {
+test('you walk to the key card with the keys, the doors open, and you reach the main room', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Avani Tiwari' })).toBeVisible();
-  await expect(page.getByText('I build machine learning products.')).toBeVisible();
-  await page.getByRole('button', { name: 'Enter', exact: true }).click();
-  await page.getByRole('button', { name: 'Use key card' }).click();
+  await expect(page.getByText('Walk to the key card')).toBeVisible();
+  await expect(page.locator('.room canvas')).toBeVisible();
+
+  /* Enter does nothing until you are at the card. */
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Walk to the key card')).toBeVisible();
+
+  await page.keyboard.down('w');
+  await expect(page.getByText('Click the key card, or press Enter')).toBeVisible({ timeout: 90_000 });
+  await page.keyboard.up('w');
+
+  /* You can walk away again, and the arrow keys work too. */
+  await page.keyboard.down('ArrowDown');
+  await expect(page.getByText('Walk to the key card')).toBeVisible({ timeout: 90_000 });
+  await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('ArrowUp');
+  await expect(page.getByText('Click the key card, or press Enter')).toBeVisible({ timeout: 90_000 });
+  await page.keyboard.up('ArrowUp');
+
+  await page.keyboard.press('Enter');
   await expect(page.getByText(mainRoom)).toBeVisible();
   await expect(page.locator('#cover-projects')).toBeVisible();
 
@@ -17,8 +33,21 @@ test('you walk to the key card, the doors open, and you reach the main room', as
   await page.reload();
   await expect(page.getByText(mainRoom)).toBeVisible();
   await page.getByRole('button', { name: 'Replay entrance' }).click();
-  await expect(page.getByRole('button', { name: 'Enter', exact: true })).toBeVisible();
+  await expect(page.getByText('Walk to the key card')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('holding the arrow on the screen walks forward, for phones', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  const forward = page.getByRole('button', { name: 'Walk forward' });
+  await expect(page.locator('.room canvas')).toBeVisible();
+  await forward.hover();
+  await page.mouse.down();
+  await expect(page.getByText('Tap the key card')).toBeVisible({ timeout: 90_000 });
+  await page.mouse.up();
+  await context.close();
 });
 
 test('the entrance can be skipped with the button or the Escape key', async ({ page }) => {

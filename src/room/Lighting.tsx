@@ -6,6 +6,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { roomPower } from './roomPower';
 import { backWall, corridor, deskForward } from './roomSettings';
 import { entrance, entranceStep } from './entrance';
+import { player } from './walking';
 import { usePalette } from './palette';
 
 RectAreaLightUniformsLib.init();
@@ -34,6 +35,7 @@ export default function Lighting() {
     deskLight.current.intensity = roomPower.room * 29;
     warmLights.current.children.forEach((light, index) => { (light as PointLight).intensity = roomPower.room * (index === 0 ? 17 : 8); });
     /* These stay in the scene but off, because removing a light makes every material reload. */
+    corridorLights.current.children[2].position.z = player.z - 1.6;
     const corridorPower = entranceStep() === 'done' ? 0 : 1 - entrance.enter;
     corridorLights.current.children.forEach((light, index) => { (light as PointLight).intensity = corridorPower * [4, 3, 7][index]; });
   });

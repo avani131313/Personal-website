@@ -19,7 +19,7 @@ export default function ControlRoom({ wall, isLight }: { wall: WallItem[]; isLig
   const isInside = step === 'inside' || step === 'done';
   useEffect(() => {
     if (isInside) return switchOnScreens(wall.length);
-    if (step === 'start') roomPower.room = 0;
+    if (step !== 'opening') roomPower.room = 0;
     roomPower.screens = wall.map(() => 0);
   }, [wall, isInside]);
   const palette = usePalette();

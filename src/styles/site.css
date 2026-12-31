@@ -287,12 +287,6 @@ h1,h2,h3 { font-family:var(--display); }
 .entrance-links { position:fixed; top:clamp(14px,2.2vw,30px); right:var(--side); display:flex; gap:8px; }
 .entrance-links a, .entrance-links button { display:flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:6px; background:color-mix(in srgb,var(--navy) 72%,transparent); color:var(--text); font:700 14px/1 var(--body); text-decoration:none; }
 .entrance-links a:hover, .entrance-links button:hover { background:var(--panel); }
-.entrance-action { position:fixed; bottom:clamp(28px,6vh,60px); left:50%; display:grid; justify-items:center; gap:14px; transform:translateX(-50%); }
-.entrance-action p { padding:4px 12px; border-radius:4px; background:color-mix(in srgb,var(--navy) 60%,transparent); font-size:16px; white-space:nowrap; }
-.entrance-action button { min-width:190px; min-height:54px; padding:0 28px; border-radius:7px; background:var(--cyan); color:var(--navy); font:700 18px/1 var(--display); transition:opacity .25s ease-out, transform .15s ease-out; }
-.entrance-action button:hover { background:var(--text); }
-.entrance-action button:active { transform:scale(.97); }
-.entrance-action button:disabled { opacity:0; visibility:hidden; }
 .replay { pointer-events:auto; min-height:44px; padding:0 4px; color:var(--quiet-text); font:700 13px/1 var(--body); text-shadow:0 1px 8px var(--navy); }
 .replay:hover { color:var(--text); }
 .room-footer { bottom:14px; justify-content:flex-end; align-items:center; }
@@ -306,6 +300,22 @@ h1,h2,h3 { font-family:var(--display); }
 .ambient-legend span { font-size:clamp(5px,6.6cqw,18px); }
 @media(max-width:520px) {
   .room-text .room-settings { top:auto; bottom:118px; left:50%; right:auto; transform:translateX(-50%); }
-  .room-text:has(.entrance-action) .room-settings { top:180px; bottom:auto; left:12px; transform:none; }
   .room::after { height:215px; background:linear-gradient(var(--navy) 35%,color-mix(in srgb,var(--navy) 70%,transparent) 65%,transparent); }
 }
+/* Walking: the four keys at the bottom show what to press, and light up while you hold them. */
+.intro.for-screen-readers { top:0; left:0; }
+.walk-help { position:fixed; bottom:clamp(20px,4vh,40px); left:50%; display:grid; justify-items:center; gap:12px; transform:translateX(-50%); }
+.walk-help p { padding:6px 14px; border-radius:5px; background:color-mix(in srgb,var(--navy) 72%,transparent); font-size:17px; white-space:nowrap; }
+.walk-help.is-moving { bottom:clamp(40px,9vh,90px); }
+.walk-keys { display:grid; grid-template:repeat(2,52px) / repeat(3,52px); gap:6px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.walk-keys button { display:grid; place-content:center; justify-items:center; gap:2px; border:1px solid var(--line); border-radius:8px; background:color-mix(in srgb,var(--panel) 90%,transparent); color:var(--text); touch-action:none; transition:background-color .12s ease-out, transform .12s ease-out; }
+.walk-keys span { font:700 18px/1 var(--body); }
+.walk-keys small { color:var(--quiet-text); font:700 12px/1 var(--body); }
+.walk-keys button[data-held] { background:var(--cyan); color:var(--navy); transform:translateY(2px); }
+.walk-keys button[data-held] small { color:var(--navy); }
+.walk-keys [data-direction=forward] { grid-area:1 / 2; }
+.walk-keys [data-direction=left] { grid-area:2 / 1; }
+.walk-keys [data-direction=back] { grid-area:2 / 2; }
+.walk-keys [data-direction=right] { grid-area:2 / 3; }
+@media(hover:none) { .walk-keys { grid-template:repeat(2,64px) / repeat(3,64px); } .walk-keys span { font-size:24px; } }
+@media(max-width:520px) { .entrance-links { top:14px; } .room-text:has(.walk-help) .room-settings { top:68px; bottom:auto; left:12px; transform:none; } }

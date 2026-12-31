@@ -5,13 +5,18 @@ import { AdditiveBlending, CanvasTexture, Color, Group, MathUtils, Mesh, MeshBas
 import { profile } from '../content/profile';
 import { startDetecting, stopDetecting } from './Detection';
 import { entrance, useEntrance } from './entrance';
-import { tapCard, walkToCard } from './entranceMoves';
+import { tapCard } from './entranceMoves';
 import { usePalette } from './palette';
 import { cardPlace, corridor } from './roomSettings';
 
 const { doorZ, endZ, halfWidth, height, doorHalfWidth, doorHeight } = corridor;
 const length = endZ - doorZ;
 const middleZ = (endZ + doorZ) / 2;
+
+/* The walls repeat every two metres: a dark rib, then a lit panel. */
+const ribs = Array.from({ length: 8 }, (_, index) => doorZ + 0.6 + index * 2);
+const bays = ribs.map((z) => z + 1);
+const ceilingLights = [2.6, 6.6, 10.6, 14.6].map((distance) => doorZ + distance);
 
 function draw(width: number, height: number, paint: (pen: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas');
@@ -66,16 +71,6 @@ function cardPicture(ink: string) {
   });
 }
 
-function signPicture(text: string) {
-  return draw(1600, 200, (pen) => {
-    pen.fillStyle = '#ffffff';
-    pen.textAlign = 'center';
-    pen.font = '700 112px "Space Grotesk", sans-serif';
-    pen.letterSpacing = '34px';
-    pen.fillText(text, 817, 140);
-  });
-}
-
 function Glow({ picture, at, turn, size, color, strength }: { picture: CanvasTexture; at: [number, number, number]; turn: [number, number, number]; size: [number, number]; color: string; strength: number }) {
   return (
     <mesh position={at} rotation={turn}>
@@ -101,8 +96,8 @@ function Lights() {
         </group>
       ))}
       <mesh position={[0, doorHeight + 0.04, doorZ + 0.1]}><boxGeometry args={[doorHalfWidth * 2 + 0.15, 0.07, 0.05]} />{strip}</mesh>
-      {[0.2, 0.52, 0.84].map((along) => (
-        <mesh key={along} position={[0, height - 0.03, doorZ + length * along]}><boxGeometry args={[0.16, 0.02, 1.5]} />{strip}</mesh>
+      {ceilingLights.map((z) => (
+        <mesh key={z} position={[0, height - 0.03, z]}><boxGeometry args={[0.16, 0.02, 1.5]} />{strip}</mesh>
       ))}
     </>
   );
@@ -159,7 +154,7 @@ function KeyCard() {
   const [isHovered, setIsHovered] = useState(false);
   const picture = useMemo(() => cardPicture(palette.keyInk), [palette]);
   useEffect(() => () => picture.dispose(), [picture]);
-  const canClick = step === 'start' || step === 'key';
+  const canClick = step === 'card';
   useCursor(isHovered && canClick);
   useEffect(() => { if (!canClick && face.current) stopDetecting(face.current); }, [canClick]);
 
@@ -188,7 +183,7 @@ function KeyCard() {
         position-z={0.0085}
         onPointerOver={(event) => { event.stopPropagation(); setIsHovered(true); if (canClick) startDetecting(face.current, 'Key card'); }}
         onPointerOut={() => { setIsHovered(false); stopDetecting(face.current); }}
-        onClick={(event) => { if (event.delta < 6) { if (step === 'start') walkToCard(); else tapCard(); } }}
+        onClick={(event) => { if (event.delta < 6) tapCard(); }}
       >
         <planeGeometry args={[0.7, 0.44]} />
         <meshBasicMaterial map={picture} transparent depthWrite={false} toneMapped={false} />
@@ -217,15 +212,13 @@ export default function Corridor() {
   const pictures = useMemo(() => {
     const tiles = tilePicture();
     tiles.wrapS = tiles.wrapT = RepeatWrapping;
-    tiles.repeat.set(4, 16);
-    return { glow: glowPicture(), tiles, sign: signPicture(profile.name.toUpperCase()) };
+    tiles.repeat.set(4, 22);
+    return { glow: glowPicture(), tiles };
   }, []);
   useEffect(() => () => Object.values(pictures).forEach((picture) => picture.dispose()), [pictures]);
   /* Prepare the room behind the doors now, so nothing stutters when they open. */
   useEffect(() => { compile(); }, []);
 
-  const ribs = [0.06, 0.24, 0.42, 0.6, 0.78, 0.96].map((along) => doorZ + length * along);
-  const bays = [0.15, 0.33, 0.51, 0.69, 0.87].map((along) => doorZ + length * along);
   const sideOfDoor = halfWidth - doorHalfWidth;
 
   return (
@@ -274,8 +267,11 @@ export default function Corridor() {
         <boxGeometry args={[doorHalfWidth * 2, height - doorHeight, 0.06]} />
         <meshStandardMaterial color={palette.side} metalness={0.5} roughness={0.45} />
       </mesh>
-      <mesh position={[0, doorHeight + 0.24, doorZ + 0.09]}><planeGeometry args={[1.76, 0.22]} /><meshBasicMaterial map={pictures.sign} transparent depthWrite={false} toneMapped={false} /></mesh>
 
+      {/* Nothing behind the closed doors can be pointed at or clicked. */}
+      <mesh position={[0, 2, doorZ - 0.1]} visible={false} onPointerOver={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+        <planeGeometry args={[30, 14]} />
+      </mesh>
       <Doors />
       <Reader />
       <Stand glow={pictures.glow} />

@@ -10,7 +10,7 @@ For anyone, or any AI assistant, who continues this project. Updated 1 January 2
 
 Visitors walk down a lit corridor, use a key card, and the doors open into Avani's control room. Its screens lead to her work. Founders, engineers and recruiters arrive from cold messages, so within seconds they should understand that she builds machine learning products.
 
-1. **Entrance:** corridor, key card, sliding doors. Two clicks, about 7 seconds, and it can be skipped. It plays once per visit, only on the front page.
+1. **Entrance:** visitors walk down the corridor themselves with W A S D or the arrow keys, and look around with the mouse. On phones they hold the arrows on the screen. At the key card they click it or press Enter, and the doors open. It can be skipped, and plays once per visit, only on the front page. **Avani asked for walking, not a button that moves you.** Her name is only on the key card here, not in the corner or above the door.
 2. **Main wall:** five screens: About me, Experience, Projects, Skills, Certifications.
 3. **Projects wall:** one screen per project, playing a recording.
 4. **Worlds:** a hospital, auction hall, courtroom and car park. Each has the demo on a big screen, a keyboard with the tech stack, and an engineering log.
@@ -43,7 +43,8 @@ Visitors walk down a lit corridor, use a key card, and the doors open into Avani
 | The two award monitors | `src/room/AmbientScreens.tsx` and `src/room/AmbientLegends.tsx` |
 | Theme colours | `src/room/palette.ts` for 3D, `src/styles/site.css` for text and buttons |
 | The first theme | The last line of `initial()` in `src/room/palette.ts` |
-| Entrance speed | `src/room/entranceMoves.ts` |
+| Walking speed | `walkingSpeed` in `src/room/walking.ts` |
+| Speed of the card and doors | `src/room/entranceMoves.ts` |
 | Corridor size and key card position | `corridor` and `cardPlace` in `src/room/roomSettings.ts` |
 
 A new kind of place: add a file in `src/worlds/places/`, its name to `PlaceName` in `src/content/types.ts`, and a line to `places` in `src/worlds/WorldScene.tsx`.
@@ -59,8 +60,9 @@ src/
   content/                The words
   room/
     entrance.ts           Which step of the entrance you are on
-    entranceMoves.ts      Timing of the walk, card and doors (GSAP)
-    EntranceControls.tsx  Enter, Use key card and Skip buttons
+    walking.ts            Which keys are held, where you stand, and what you can't walk through
+    entranceMoves.ts      Timing of the card and doors (GSAP)
+    EntranceControls.tsx  The keys, the hint and the Skip button
     Corridor.tsx          The corridor, doors, card, stand and reader
     CameraMoves.tsx       The only file that moves the room's camera
     ControlRoom.tsx       Puts the room together
@@ -75,7 +77,7 @@ src/
   pages/                  SectionPage.tsx, QuickView.tsx
 public/live/              Recordings (.mp4) and still pictures (.webp)
 public/preview.jpg        The picture shown when the link is shared
-tests/                    20 browser tests
+tests/                    21 browser tests
 ```
 
 ---

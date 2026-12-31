@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
-import { MathUtils, Vector3 } from 'three';
-import { entrance, entranceStep } from './entrance';
-import { cardPlace, cameraFieldOfView, cameraHome, cameraTarget, corridor, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
+import { MathUtils, Vector2, Vector3 } from 'three';
+import { entrance, entranceStep, setStep } from './entrance';
+import { distanceToCard, player, walk } from './walking';
+import { cardPlace, cameraFieldOfView, cameraHome, cameraTarget, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
 import { roomView } from './roomView';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,15 +40,31 @@ function blend(from: Pose, to: Pose, amount: number): Pose {
   };
 }
 
-/* The way in: from the far end of the corridor to the key card. The last part goes to the room. */
-function poseInCorridor(windowShape: number): Pose {
-  const cardFits = Math.max(1.75, 0.84 / (viewHeightAtOneMetre * windowShape));
-  const start = new Vector3(0, 1.5, corridor.endZ - 1.6);
-  const atCard = new Vector3(0, 1.46, cardPlace.stand[2] + cardFits);
-  return {
-    position: start.lerp(atCard, entrance.walk),
-    target: new Vector3(0, MathUtils.lerp(1.42, 1.2, entrance.walk), cardPlace.stand[2] - 0.4),
-  };
+/* In the corridor the camera is your eyes: you walk with the keys and look around with the mouse. */
+const look = { turn: 0, tilt: 0 };
+const isTouch = window.matchMedia('(hover: none)').matches;
+
+function poseInCorridor(windowShape: number, pointer: Vector2, seconds: number): Pose {
+  const step = entranceStep();
+  const canWalk = step === 'walking' || step === 'card';
+  if (canWalk) {
+    walk(seconds);
+    /* On narrow windows you stop further away, so the whole card fits. */
+    const cardFits = Math.max(1.75, 0.84 / (viewHeightAtOneMetre * windowShape)) + 0.35;
+    const isInFront = player.z > cardPlace.stand[2] - 0.2;
+    const isNear = isInFront && distanceToCard() < cardFits + (step === 'card' ? 0.25 : 0);
+    setStep(isNear ? 'card' : 'walking');
+  }
+  const turn = canWalk && !isTouch ? pointer.x * 0.62 : 0;
+  const tilt = canWalk && !isTouch ? pointer.y * 0.2 : 0;
+  look.turn = MathUtils.damp(look.turn, turn, 5, seconds);
+  look.tilt = MathUtils.damp(look.tilt, tilt, 5, seconds);
+
+  /* Your head moves up and down very slightly with each step. */
+  const bounce = canWalk ? Math.min(1, Math.hypot(player.speedX, player.speedZ) / 2) : 0;
+  const position = new Vector3(player.x, 1.5 + Math.sin(player.stride * 4.4) * 0.014 * bounce, player.z);
+  const target = position.clone().add(new Vector3(Math.sin(look.turn) * 5, (look.tilt - 0.035) * 5, -Math.cos(look.turn) * 5));
+  return { position, target };
 }
 
 export default function CameraMoves() {
@@ -80,10 +97,7 @@ export default function CameraMoves() {
     }
 
     if (entranceStep() !== 'done') {
-      const corridorPose = poseInCorridor(windowShape);
-      corridorPose.position.x += pointer.x * 0.1 * (1 - entrance.enter);
-      /* While you walk through the door you look straight ahead, not down at the stand. */
-      corridorPose.target.lerp(new Vector3(0, 1.4, 4), MathUtils.smoothstep(entrance.card, 0.4, 1));
+      const corridorPose = poseInCorridor(windowShape, pointer, Math.min(secondsPassed, 0.25));
       pose = blend(corridorPose, pose, entrance.enter);
     }
 
