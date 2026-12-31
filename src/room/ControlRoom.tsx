@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { switchOnRoom } from './roomPower';
+import { WallItem } from '../content/walls';
+import { switchOnScreens } from './roomPower';
 import Architecture from './Architecture';
-import ProjectScreens from './ProjectScreens';
+import WallScreens from './WallScreens';
 import Desk from './Desk';
 import AmbientScreens from './AmbientScreens';
 import Lighting from './Lighting';
@@ -10,8 +11,8 @@ import { DetectionFinder } from './Detection';
 import Effects from './Effects';
 import { colors, deskForward } from './roomSettings';
 
-export default function ControlRoom({ isLight }: { isLight: boolean }) {
-  useEffect(switchOnRoom, []);
+export default function ControlRoom({ wall, isLight }: { wall: WallItem[]; isLight: boolean }) {
+  useEffect(() => switchOnScreens(wall.length), [wall]);
 
   return (
     <>
@@ -19,7 +20,7 @@ export default function ControlRoom({ isLight }: { isLight: boolean }) {
       <fogExp2 attach="fog" args={['#070b12', 0.032]} />
       <Lighting />
       <Architecture isLight={isLight} />
-      <ProjectScreens />
+      <WallScreens wall={wall} />
       <group position-z={deskForward}>
         <Desk />
         <AmbientScreens />

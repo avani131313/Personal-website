@@ -1,58 +1,62 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { RoundedBox } from '@react-three/drei';
-import { CanvasTexture, MeshBasicMaterial, SRGBColorSpace } from 'three';
-import { colors, degrees, deskHeight } from './roomSettings';
+import { RoundedBox, useCursor } from '@react-three/drei';
+import { CanvasTexture, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
+import { openOutside } from '../address';
+import { profile } from '../content/profile';
+import { startDetecting, stopDetecting } from './Detection';
 import { roomPower } from './roomPower';
+import { degrees, deskHeight } from './roomSettings';
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+type SmallScreenProps = { x: number; turn: number; name: string; big: string; small: string; address: string };
 
-/* Small monitors with moving lines. They are decoration only and state no facts.
-   In step 5 they become the LinkedIn reach monitor and the About me monitor. */
-function AmbientScreen({ x, turn, color }: { x: number; turn: number; color: string }) {
+/* A small desk monitor with one fact on it. Clicking it opens the link. */
+function SmallScreen({ x, turn, name, big, small, address }: SmallScreenProps) {
   const material = useRef<MeshBasicMaterial>(null!);
-  const lastDrawing = useRef(-1);
-  const { pen, texture } = useMemo(() => {
+  const glass = useRef<Mesh>(null!);
+  const [isHovered, setIsHovered] = useState(false);
+  useCursor(isHovered);
+
+  const picture = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 384;
-    canvas.height = 224;
-    const picture = new CanvasTexture(canvas);
-    picture.colorSpace = SRGBColorSpace;
-    return { pen: canvas.getContext('2d')!, texture: picture };
-  }, []);
+    canvas.width = 768;
+    canvas.height = 448;
+    const pen = canvas.getContext('2d')!;
+    pen.fillStyle = '#0a1016';
+    pen.fillRect(0, 0, 768, 448);
+    pen.fillStyle = '#6fdcff';
+    pen.font = '500 44px "Geist Variable", sans-serif';
+    pen.fillText(name, 52, 92);
+    pen.fillStyle = '#eef3f7';
+    let size = 150;
+    do { pen.font = `600 ${size}px "Geist Variable", sans-serif`; size -= 4; } while (pen.measureText(big).width > 664);
+    pen.fillText(big, 48, 254);
+    pen.fillStyle = '#b4c0ca';
+    pen.font = '450 44px "Geist Variable", sans-serif';
+    small.split('\n').forEach((line, index) => pen.fillText(line, 52, 324 + index * 54));
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+  }, [name, big, small]);
 
-  useFrame(({ clock }) => {
-    material.current.color.setScalar(roomPower.room * 1.15);
-    const time = reducedMotion ? 1 : Math.floor(clock.elapsedTime * 15) / 15;
-    if (time === lastDrawing.current) return;
-    lastDrawing.current = time;
-
-    pen.fillStyle = '#060c13';
-    pen.fillRect(0, 0, 384, 224);
-    for (let row = 0; row < 3; row++) {
-      pen.globalAlpha = 1 - row * 0.3;
-      pen.strokeStyle = color;
-      pen.lineWidth = 2.5;
-      pen.beginPath();
-      for (let across = 0; across <= 344; across += 4) {
-        const wave = Math.sin(across * 0.045 + time * (1.4 + row * 0.5)) * 15 + Math.sin(across * 0.13 - time * 2.1 + row) * 8;
-        pen.lineTo(20 + across, 52 + row * 60 + wave);
-      }
-      pen.stroke();
-    }
-    pen.globalAlpha = 1;
-    texture.needsUpdate = true;
-  });
+  useFrame(() => { material.current.color.setScalar(roomPower.room); });
 
   return (
     <group position={[x, deskHeight, -0.92]} rotation-y={degrees(turn)}>
-      <group position-y={0.17} rotation-x={degrees(-12)}>
-        <RoundedBox args={[0.48, 0.29, 0.022]} radius={0.01} castShadow>
-          <meshStandardMaterial color="#14171c" metalness={0.85} roughness={0.35} />
+      <group position-y={0.18} rotation-x={degrees(-10)}>
+        <RoundedBox args={[0.5, 0.3, 0.02]} radius={0.009} castShadow>
+          <meshStandardMaterial color="#1b1f25" metalness={0.85} roughness={0.35} />
         </RoundedBox>
-        <mesh position-z={0.0125}>
-          <planeGeometry args={[0.456, 0.266]} />
-          <meshBasicMaterial ref={material} map={texture} />
+        <mesh
+          ref={glass}
+          position-z={0.0115}
+          onPointerOver={(event) => { event.stopPropagation(); setIsHovered(true); startDetecting(glass.current, name + ' 0.97'); }}
+          onPointerOut={() => { setIsHovered(false); stopDetecting(glass.current); }}
+          onClick={(event) => { if (event.delta < 6) openOutside(address); }}
+        >
+          <planeGeometry args={[0.48, 0.28]} />
+          <meshBasicMaterial ref={material} map={picture} toneMapped={false} />
         </mesh>
       </group>
       <mesh position={[0, 0.012, -0.03]} castShadow>
@@ -66,8 +70,8 @@ function AmbientScreen({ x, turn, color }: { x: number; turn: number; color: str
 export default function AmbientScreens() {
   return (
     <>
-      <AmbientScreen x={-1.2} turn={22} color={colors.cyan} />
-      <AmbientScreen x={1.2} turn={-22} color={colors.amber} />
+      <SmallScreen x={-1.2} turn={22} name="LinkedIn" big="1,200" small={'followers. Posts reach\n8 to 13k impressions'} address={profile.linkedin} />
+      <SmallScreen x={1.2} turn={-22} name="Email" big="Say hello" small={'avanitiwari57\n@gmail.com'} address={'mailto:' + profile.email} />
     </>
   );
 }

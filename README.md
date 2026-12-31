@@ -7,6 +7,18 @@ A 3D control room built with React, Vite, TypeScript and React Three Fiber.
     npm run build    # make the final version
     npm test         # check it with Playwright
 
-Change colours, camera and screen positions in `src/room/roomSettings.ts`.
-Change the words of each project in `src/worlds/`, for example `src/worlds/clinicquick.ts`.
+## Changing things
+
+All the words are in `src/content/`.
+
+| To change | Edit |
+|---|---|
+| Add a project | Copy `src/content/projects/_template.ts` and follow its steps |
+| Change a project | Its file in `src/content/projects/` |
+| About me, email, links, résumé | `src/content/profile.ts` |
+| Jobs | `src/content/experience.ts` |
+| Skills | `src/content/skills.ts` |
+| Certificates and awards | `src/content/certifications.ts` |
+| Add a screen to the main wall | `src/content/walls.ts` |
+
 Read `HANDOFF.md` for how everything fits together.

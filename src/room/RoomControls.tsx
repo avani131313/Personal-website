@@ -1,8 +1,8 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
-import { linkTo, openWithClick } from '../address';
-import { projects } from '../projects';
+import { goHome, linkTo, openWithClick } from '../address';
+import { WallItem, WallName } from '../content/walls';
 import SiteLinks from '../SiteLinks';
-import { lastPlace, listenToPlace, moveTo, nearestPlace, roomView } from './roomView';
+import { listenToPlace, moveTo, nearestPlace, roomView } from './roomView';
 
 /* Scroll, swipe, drag or use the arrow keys to move along the screens.
    When you stop, the camera settles in front of the nearest one. */
@@ -51,7 +51,7 @@ function useMoving() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') moveTo(nearestPlace() + 1);
       if (event.key === 'ArrowLeft') moveTo(nearestPlace() - 1);
-      if (event.key === 'Escape') moveTo(0);
+      if (event.key === 'Escape') { if (nearestPlace() === 0) goHome(); else moveTo(0); }
     };
 
     window.addEventListener('wheel', onWheel, { passive: true });
@@ -72,30 +72,33 @@ function useMoving() {
   }, []);
 }
 
-export default function RoomControls() {
+export default function RoomControls({ wall, wallName }: { wall: WallItem[]; wallName: WallName }) {
   useMoving();
   const place = useSyncExternalStore(listenToPlace, nearestPlace);
-  const project = projects[place - 1];
+  const item = wall[place - 1];
+  const isProjects = wallName === 'projects';
 
   return (
     <>
-      <SiteLinks current={project?.slug ?? ''} movesCamera />
+      <SiteLinks current={isProjects ? 'projects' : item?.slug ?? ''} />
+
+      {/* The same links as the screens, for people who use the keyboard or a screen reader. */}
+      <nav className="for-screen-readers" aria-label={isProjects ? 'Projects' : 'Screens'}>
+        {wall.map(({ slug, name }, index) => (
+          <a key={slug} href={linkTo(slug)} onClick={(event) => openWithClick(event, slug)} onFocus={() => moveTo(index + 1)}>{name}</a>
+        ))}
+      </nav>
 
       <div className="mover">
         <button type="button" onClick={() => moveTo(place - 1)} disabled={place === 0} aria-label="Previous screen">
           <Arrow turned />
         </button>
         <p aria-live="polite">
-          {project ? (
-            <>
-              <span>{project.line}</span>
-              <a href={linkTo(project.slug)} onClick={(event) => openWithClick(event, project.slug)}>Go inside {project.name}</a>
-            </>
-          ) : (
-            <span>Scroll to move along the screens. Click one to go inside.</span>
-          )}
+          {item
+            ? <a href={linkTo(item.slug)} onClick={(event) => openWithClick(event, item.slug)}>Open {item.name}</a>
+            : <span>{isProjects ? 'Pick a project to go inside' : 'Pick a screen, or scroll to move along'}</span>}
         </p>
-        <button type="button" onClick={() => moveTo(place + 1)} disabled={place === lastPlace} aria-label="Next screen">
+        <button type="button" onClick={() => moveTo(place + 1)} disabled={place === wall.length} aria-label="Next screen">
           <Arrow />
         </button>
       </div>

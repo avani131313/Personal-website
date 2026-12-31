@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3 } from 'three';
-import { cameraFieldOfView, cameraHome, cameraTarget, degrees, projectScreens, screenHeightInRoom, screenSize } from './roomSettings';
+import { cameraFieldOfView, cameraHome, cameraTarget, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
 import { roomView } from './roomView';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,23 +10,24 @@ type Pose = { position: Vector3; target: Vector3 };
 
 /* Standing straight in front of one screen, at the given distance. */
 function inFrontOf(index: number, distance: number): Pose {
-  const { x, z, turn } = projectScreens[index];
+  const { x, z, turn } = placeOnWall(index, roomView.wall.length);
   const target = new Vector3(x, screenHeightInRoom, z);
-  const direction = new Vector3(Math.sin(degrees(turn)), 0, Math.cos(degrees(turn)));
+  const direction = new Vector3(Math.sin(turn), 0, Math.cos(turn));
   return { target, position: target.clone().addScaledVector(direction, distance) };
 }
 
 function poseAt(place: number, windowShape: number): Pose {
   if (place === 0) {
-    /* On narrow windows the camera steps back so the middle screens still fit. */
-    const stepBack = Math.min(1.5, Math.max(0, 1.77 - windowShape) * 2);
+    /* On narrow windows the camera steps back so more of the wall fits. */
+    const stepBack = Math.min(2.2, Math.max(0, 1.77 - windowShape) * 2.6);
     return {
       position: new Vector3(cameraHome.x, cameraHome.y, cameraHome.z + stepBack),
       target: new Vector3(cameraTarget.x, cameraTarget.y, cameraTarget.z),
     };
   }
-  const fitsHeight = (screenSize.height * 1.6) / viewHeightAtOneMetre;
-  const fitsWidth = (screenSize.width * 1.1) / (viewHeightAtOneMetre * windowShape);
+  const { width } = placeOnWall(place - 1, roomView.wall.length);
+  const fitsHeight = (screenHeight * 1.6) / viewHeightAtOneMetre;
+  const fitsWidth = (width * 1.12) / (viewHeightAtOneMetre * windowShape);
   return inFrontOf(place - 1, Math.max(fitsHeight, fitsWidth));
 }
 
@@ -45,7 +46,7 @@ export default function CameraMoves() {
       : MathUtils.damp(roomView.place, roomView.wantedPlace, 5, Math.min(secondsPassed, 0.1));
 
     const before = Math.floor(roomView.place);
-    const after = Math.min(before + 1, projectScreens.length);
+    const after = Math.min(before + 1, roomView.wall.length);
     const between = MathUtils.smoothstep(roomView.place - before, 0, 1);
     let pose = blend(poseAt(before, windowShape), poseAt(after, windowShape), between);
 
@@ -59,9 +60,10 @@ export default function CameraMoves() {
 
     if (roomView.flight > 0) {
       /* Close enough that the picture covers the whole window. */
-      const coversHeight = screenSize.height / viewHeightAtOneMetre;
-      const coversWidth = screenSize.width / (viewHeightAtOneMetre * windowShape);
-      const inside = inFrontOf(roomView.screen, Math.min(coversHeight, coversWidth) * 0.97);
+      const { width } = placeOnWall(roomView.screen, roomView.wall.length);
+      const coversHeight = screenHeight / viewHeightAtOneMetre;
+      const coversWidth = width / (viewHeightAtOneMetre * windowShape);
+      const inside = inFrontOf(roomView.screen, Math.min(coversHeight, coversWidth) * 0.94);
       pose = blend(pose, inside, roomView.flight);
     }
 

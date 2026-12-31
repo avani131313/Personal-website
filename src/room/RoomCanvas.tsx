@@ -2,11 +2,12 @@ import { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { PCFSoftShadowMap } from 'three';
+import { WallItem } from '../content/walls';
 import ControlRoom from './ControlRoom';
 import { cameraFieldOfView, cameraHome } from './roomSettings';
 
 /* While a world is open the room is hidden, so it stops drawing. */
-export default function RoomCanvas({ isHidden }: { isHidden: boolean }) {
+export default function RoomCanvas({ wall, isHidden }: { wall: WallItem[]; isHidden: boolean }) {
   /* If the room runs below about 40 frames a second, it switches to a lighter version. */
   const [isLight, setIsLight] = useState(false);
 
@@ -20,7 +21,7 @@ export default function RoomCanvas({ isHidden }: { isHidden: boolean }) {
     >
       <Suspense fallback={null}>
         <PerformanceMonitor ms={200} iterations={6} bounds={() => [40, 200]} onDecline={() => setIsLight(true)}>
-          <ControlRoom isLight={isLight} />
+          <ControlRoom wall={wall} isLight={isLight} />
         </PerformanceMonitor>
       </Suspense>
     </Canvas>

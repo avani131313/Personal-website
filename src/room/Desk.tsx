@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { RoundedBox } from '@react-three/drei';
 import { CatmullRomCurve3, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, Vector2, Vector3 } from 'three';
 import Keyboard from './Keyboard';
+import { homeKeyboard } from './keyboardKeys';
 import { speckleTexture, woodTexture } from './textures';
 import { colors, degrees, deskHeight } from './roomSettings';
 
@@ -119,7 +120,7 @@ export default function Desk() {
       <mesh geometry={padTop} rotation-x={Math.PI / 2} position={[0, deskHeight + 0.014, -0.18]} receiveShadow>
         <meshStandardMaterial color="#2b2d33" roughness={1} bumpMap={felt} bumpScale={2.4} />
       </mesh>
-      <Keyboard />
+      <Keyboard rows={homeKeyboard} position={[0, deskHeight + 0.092, -0.27]} />
       <Mug />
       <NotebookAndPen />
       <Mouse />

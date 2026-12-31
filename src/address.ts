@@ -1,21 +1,22 @@
 import { MouseEvent, useSyncExternalStore } from 'react';
-import { projects, Slug } from './projects';
+import { isKnown } from './content/walls';
 import { moveTo } from './room/roomView';
 
-/* Each world has its own address, such as /clinicquick. In the shared preview
-   the page can't change its path, so there we use #clinicquick instead. */
-const usesHash = import.meta.env.BASE_URL === './';
+/* Every section and project has its own address, such as /clinicquick. In the
+   shared preview the page can't change its path, so there we use #clinicquick. */
+export const isPreview = import.meta.env.BASE_URL === './';
+export const publicFile = (path: string) => import.meta.env.BASE_URL + path;
 
-export const linkTo = (slug: Slug | '') => (usesHash ? '#' : '/') + slug;
+export const linkTo = (slug: string) => (isPreview ? '#' : '/') + slug;
 
-function readAddress(): Slug | '' {
-  const text = usesHash ? window.location.hash.slice(1) : window.location.pathname.replaceAll('/', '');
-  return projects.find((project) => project.slug === text)?.slug ?? '';
+function readAddress(): string {
+  const text = isPreview ? window.location.hash.slice(1) : window.location.pathname.replaceAll('/', '');
+  return isKnown(text) ? text : '';
 }
 
-export function goTo(slug: Slug | '') {
+export function goTo(slug: string) {
   if (slug === readAddress()) return;
-  if (usesHash) {
+  if (isPreview) {
     window.location.hash = slug;
   } else {
     window.history.pushState(null, '', linkTo(slug));
@@ -24,18 +25,29 @@ export function goTo(slug: Slug | '') {
 }
 
 /* For links inside the site. Cmd or Ctrl click still opens a new tab. */
-export function openWithClick(event: MouseEvent, slug: Slug | '') {
+export function openWithClick(event: MouseEvent, slug: string) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   goTo(slug);
 }
 
-/* Home is always the whole room, never one screen of it. */
+/* Home is always the whole main room, never one screen of it. */
 export function goHome(event?: MouseEvent) {
   if (event && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
   event?.preventDefault();
   moveTo(0);
   goTo('');
+}
+
+/* Opens another website in a new tab, or the mail app. */
+export function openOutside(address: string) {
+  const link = document.createElement('a');
+  link.href = address;
+  if (!address.startsWith('mailto:')) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
+  link.click();
 }
 
 const eventNames = ['popstate', 'hashchange', 'addresschange'];

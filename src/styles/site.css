@@ -1,9 +1,12 @@
 :root {
   --navy: #05080d;
-  --text: #f1f5f8;
+  --panel: #0d141b;
+  --line: rgb(255 255 255 / 0.15);
+  --text: #eef3f7;
   --quiet-text: #b4c0ca;
   --cyan: #6fdcff;
   --amber: #ffb35c;
+  --side: clamp(16px, 3vw, 44px);
 }
 
 * { box-sizing: border-box; }
@@ -14,50 +17,59 @@ body {
   overflow: hidden;
   background: var(--navy);
   color: var(--text);
-  font-family: 'Inter Tight Variable', system-ui, sans-serif;
+  font-family: 'Geist Variable', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
 }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a, button { color: inherit; font: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+
+.for-screen-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .room { position: fixed; inset: 0; }
-
-.intro {
-  position: fixed;
-  top: clamp(20px, 3.4vw, 44px);
-  left: clamp(20px, 3.4vw, 48px);
-  max-width: min(340px, calc(100vw - 150px));
-  pointer-events: none;
-}
-
-.intro h1 {
-  margin: 0 0 6px;
-  font-size: clamp(26px, 2.5vw, 38px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-
-.intro p {
-  margin: 0;
-  color: var(--quiet-text);
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.4;
-}
-
-a, button { color: inherit; font: inherit; }
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 3px; }
-
 .room canvas { touch-action: none; }
-
+.room::after { content: ''; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(to bottom, rgb(5 8 13 / 0.72), transparent); pointer-events: none; }
 .room-text { transition: opacity 0.3s ease-out; }
 .room-text.is-leaving { opacity: 0; pointer-events: none; }
 
-/* The cyan box that snaps round things you can open. */
-.detection-box {
-  position: fixed;
-  top: 0;
-  left: 0;
-  border: 1.5px solid var(--cyan);
-  pointer-events: none;
+.intro { position: fixed; top: clamp(16px, 2.6vw, 36px); left: var(--side); pointer-events: none; text-shadow: 0 1px 14px var(--navy); }
+.intro h1 { font-size: clamp(24px, 2.1vw, 32px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.intro h1 a { pointer-events: auto; text-decoration: none; }
+.intro p { margin-top: 3px; color: var(--quiet-text); font-size: 17px; }
+
+/* The menu */
+.site-links { display: flex; align-items: center; gap: 2px; }
+.room-text .site-links { position: fixed; top: clamp(14px, 2.2vw, 30px); right: var(--side); }
+.page-links { display: flex; gap: 2px; }
+.site-links a, .menu-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: #d3dbe2;
+  font-size: 16px;
+  font-weight: 450;
+  text-decoration: none;
+  text-shadow: 0 1px 8px var(--navy);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
+.site-links a:hover, .menu-button:hover { background: rgb(255 255 255 / 0.12); color: var(--text); }
+.site-links a[aria-current], .site-links .home-link { background: rgb(5 8 13 / 0.74); color: var(--text); font-weight: 550; }
+.site-links a[aria-current] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24); }
+.site-links .home-link:hover { background: #22303d; }
+.menu-button { display: none; background: rgb(5 8 13 / 0.74); }
+
+/* The bar at the top of a page or world */
+.page-bar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--side); }
+.site-name { padding: 8px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; text-shadow: 0 1px 10px var(--navy); white-space: nowrap; }
+
+/* The cyan box that snaps round things you can open */
+.detection-box { position: fixed; z-index: 2; top: 0; left: 0; border: 1.5px solid var(--cyan); pointer-events: none; }
 .detection-box[data-label=''] { visibility: hidden; }
 .detection-box:not([data-label=''])::before {
   content: attr(data-label);
@@ -74,64 +86,22 @@ a, button { color: inherit; font: inherit; }
   white-space: nowrap;
 }
 
-.intro h1 a { color: inherit; pointer-events: auto; text-decoration: none; }
-
-.site-links { display: flex; align-items: center; gap: 2px; }
-.room-text .site-links {
-  position: fixed;
-  top: clamp(14px, 2.4vw, 34px);
-  right: clamp(12px, 2.6vw, 40px);
-}
-.site-links a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 9px;
-  color: #d3dbe2;
-  font-size: 16px;
-  text-decoration: none;
-  text-shadow: 0 1px 8px var(--navy);
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-.site-links a:hover { background: rgb(255 255 255 / 0.12); color: var(--text); }
-.site-links a[aria-current] { background: rgb(5 8 13 / 0.72); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
-.site-links .home-link { margin-right: 6px; background: rgb(5 8 13 / 0.72); color: var(--text); font-weight: 600; }
-.site-links .home-link:hover { background: #22303d; }
-
-.mover {
-  position: fixed;
-  bottom: clamp(10px, 2vh, 22px);
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: calc(100vw - 20px);
-  padding: 4px;
-  border-radius: 12px;
-  background: rgb(5 8 13 / 0.86);
-  transform: translateX(-50%);
-}
-.mover p { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0; font-size: 16px; line-height: 1.4; text-align: center; text-wrap: balance; }
-.mover p a { font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }
-.mover button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  cursor: pointer;
-}
+/* The control at the bottom of the room */
+.mover { position: fixed; bottom: clamp(10px, 2vh, 20px); left: 50%; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 20px); padding: 4px; border-radius: 13px; background: rgb(5 8 13 / 0.88); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); transform: translateX(-50%); }
+.mover p { min-width: min(300px, 50vw); font-size: 16px; line-height: 1.35; text-align: center; text-wrap: balance; }
+.mover p a { display: block; padding: 10px; font-weight: 600; text-underline-offset: 4px; }
+.mover button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 10px; }
 .mover button:hover { background: rgb(255 255 255 / 0.1); }
 .mover button:disabled { opacity: 0.3; cursor: default; background: none; }
 
-@media (max-width: 860px) {
-  .room-text .project-link { display: none; }
-  .world-bar .project-link { display: none; }
+@media (max-width: 900px) {
+  .menu-button { display: flex; }
+  .page-links { position: absolute; top: calc(100% + 6px); right: 0; display: none; flex-direction: column; min-width: 200px; padding: 6px; border-radius: 13px; background: #0d141b; box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--line); }
+  .page-links.is-open { display: flex; }
+  .page-bar .page-links { top: calc(100% - 6px); right: var(--side); }
+}
+@media (max-width: 520px) {
+  .intro p { max-width: 11em; line-height: 1.3; }
   .mover { width: calc(100vw - 20px); justify-content: space-between; }
 }
 

@@ -1,0 +1,43 @@
+/* Pages inside the wall screens: About me, Experience, Skills and Certifications. */
+.section-page { position: fixed; inset: 0; overflow: hidden auto; background: #070c12; }
+.section-page .page-bar { background: rgb(7 12 18 / 0.94); }
+.section-inside { max-width: 1240px; min-height: 100%; margin: 0 auto; padding: clamp(96px, 15vh, 150px) var(--side) 48px; }
+.section-inside > header { margin-bottom: clamp(32px, 6vh, 60px); }
+.section-page h1 { font-size: clamp(42px, 6vw, 84px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.section-page h1:focus { outline: none; }
+.section-inside > header p { margin-top: 12px; color: var(--quiet-text); font-size: clamp(18px, 1.5vw, 21px); }
+.section-page h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+.section-page a { text-underline-offset: 4px; }
+.section-inside a:hover { color: var(--cyan); }
+.section-next { display: inline-block; margin-top: clamp(36px, 7vh, 64px); padding: 10px 0; font-size: 19px; font-weight: 550; }
+
+.about { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px clamp(40px, 7vw, 110px); }
+.about-words { display: grid; gap: 22px; align-content: start; font-size: clamp(21px, 2vw, 28px); letter-spacing: -0.015em; line-height: 1.38; text-wrap: pretty; }
+.about-words p + p { color: #c6d0d8; }
+.about dl > div { padding: 14px 0; border-top: 1px solid var(--line); }
+.about dt { color: var(--amber); font-size: 15px; font-weight: 550; }
+.about dd { margin-top: 2px; font-size: 18px; line-height: 1.45; text-wrap: pretty; }
+
+.jobs { border-top: 1px solid var(--line); }
+.jobs > li { display: grid; grid-template-columns: 230px 1fr; gap: 6px 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.job-dates { color: var(--amber); font-weight: 550; line-height: 1.75; }
+.job-place { margin-top: 3px; color: var(--quiet-text); font-size: 18px; }
+.jobs ul { display: grid; gap: 5px; max-width: 42em; margin-top: 12px; font-size: 18px; }
+.jobs a { display: inline-block; margin-top: 8px; padding: 6px 0; font-weight: 550; }
+
+.skills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px clamp(40px, 6vw, 90px); }
+.skills section { padding-top: 18px; border-top: 1px solid var(--line); }
+.skills ul { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+/* Skills look like keys from the keyboard. */
+.skills li { padding: 9px 15px 11px; border-radius: 9px; background: #1b222a; box-shadow: inset 0 -3px 0 #0f141a, inset 0 0 0 1px rgb(255 255 255 / 0.09); font-size: 17px; }
+
+.certificates { display: grid; grid-template-columns: repeat(2, 1fr); gap: 44px clamp(40px, 6vw, 90px); }
+.certificates ul { margin-top: 16px; }
+.certificates li { padding: 16px 0; border-top: 1px solid var(--line); }
+.certificates h3 { font-size: 20px; font-weight: 550; letter-spacing: -0.015em; line-height: 1.35; }
+.certificates li p { margin-top: 2px; color: var(--quiet-text); }
+
+@media (max-width: 860px) {
+  .about, .skills, .certificates { grid-template-columns: 1fr; }
+  .jobs > li { grid-template-columns: 1fr; }
+}

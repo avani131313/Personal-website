@@ -1,36 +1,26 @@
+import { useState } from 'react';
 import { goHome, linkTo, openWithClick } from './address';
-import { projects } from './projects';
-import { moveTo } from './room/roomView';
+import { sections } from './content/walls';
 
-type SiteLinksProps = {
-  /* What is showing now: "" for the whole room, or a project's address. */
-  current: string;
-  /* In the room, reaching a link with Tab also turns the camera to its screen. */
-  movesCamera?: boolean;
-};
-
-/* The menu. It is the same in the room and in every world. */
-export default function SiteLinks({ current, movesCamera = false }: SiteLinksProps) {
+/* The menu. It is the same everywhere. "current" is the page or screen in view. */
+export default function SiteLinks({ current }: { current: string }) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <nav className="site-links" aria-label="Main">
       <a className="home-link" href={linkTo('')} aria-current={current === '' ? 'page' : undefined} onClick={goHome}>
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />
         </svg>
         Home
       </a>
-      {projects.map(({ slug, name }, index) => (
-        <a
-          key={slug}
-          className="project-link"
-          href={linkTo(slug)}
-          aria-current={current === slug ? 'page' : undefined}
-          onClick={(event) => openWithClick(event, slug)}
-          onFocus={(event) => { if (movesCamera && event.target.matches(':focus-visible')) moveTo(index + 1); }}
-        >
-          {name}
-        </a>
-      ))}
+      <button type="button" className="menu-button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>Menu</button>
+      <div className={isOpen ? 'page-links is-open' : 'page-links'}>
+        {sections.map(({ slug, name }) => (
+          <a key={slug} href={linkTo(slug)} aria-current={current === slug ? 'page' : undefined} onClick={(event) => { setIsOpen(false); openWithClick(event, slug); }}>
+            {name}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }
