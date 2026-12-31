@@ -46,15 +46,17 @@ export function DetectionFinder() {
     const { shape, label } = found;
     if (!shape.geometry.boundingBox) shape.geometry.computeBoundingBox();
     const { min, max } = shape.geometry.boundingBox!;
+    /* A curved screen is widest at its front edges, so only those count. */
+    const depths = max.y - min.y > 0.5 ? [max.z] : [min.z, max.z];
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of depths) {
       corner.set(x, y, z).applyMatrix4(shape.matrixWorld).project(camera);
       const across = ((corner.x + 1) / 2) * size.width;
       const down = ((1 - corner.y) / 2) * size.height;
       left = Math.min(left, across); right = Math.max(right, across);
       top = Math.min(top, down); bottom = Math.max(bottom, down);
     }
-    const space = 6;
+    const space = 3;
     box.style.transform = `translate(${left - space}px, ${top - space}px)`;
     box.style.width = `${right - left + space * 2}px`;
     box.style.height = `${bottom - top + space * 2}px`;

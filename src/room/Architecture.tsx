@@ -4,6 +4,7 @@ import { MeshReflectorMaterial } from '@react-three/drei';
 import { AdditiveBlending, MeshBasicMaterial } from 'three';
 import { brushedMetalTexture, hazeTexture, marbleTexture, signTexture, speckleTexture } from './textures';
 import { roomPower } from './roomPower';
+import { roomView } from './roomView';
 import { backWall } from './roomSettings';
 
 const wallZ = -4;
@@ -15,8 +16,11 @@ function Sign() {
   const haloMaterial = useRef<MeshBasicMaterial>(null!);
 
   useFrame(() => {
-    lettersMaterial.current.color.setRGB(1.5, 1.75, 2).multiplyScalar(0.04 + roomPower.room);
-    haloMaterial.current.opacity = roomPower.room * 0.5;
+    /* The sign dims when you look at one screen, so half a word never distracts. */
+    const power = roomPower.room * Math.max(0, 1 - roomView.place * 1.4) * (1 - roomView.flight);
+    lettersMaterial.current.color.setRGB(1.5, 1.75, 2).multiplyScalar(0.04 + power);
+    lettersMaterial.current.opacity = Math.max(0, 1 - roomView.place * 1.4);
+    haloMaterial.current.opacity = power * 0.5;
   });
 
   return (
@@ -45,7 +49,7 @@ function CeilingLight({ x }: { x: number }) {
   );
 }
 
-export default function Architecture() {
+export default function Architecture({ isLight }: { isLight: boolean }) {
   const metal = useMemo(() => { const texture = brushedMetalTexture(); texture.repeat.set(1, 1.5); return texture; }, []);
   const concrete = useMemo(() => { const texture = speckleTexture(60, 9); texture.repeat.set(2, 3); return texture; }, []);
   const marble = useMemo(() => { const texture = marbleTexture(); texture.repeat.set(5, 4); return texture; }, []);
@@ -55,7 +59,12 @@ export default function Architecture() {
       {/* Polished marble floor with soft reflections. */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -1.5]}>
         <planeGeometry args={[22, 15]} />
-        <MeshReflectorMaterial map={marble} color="#c4d2e4" resolution={512} blur={[180, 60]} mixBlur={0.7} mixStrength={14} mirror={0.7} roughness={0.55} metalness={0.35} depthScale={0.6} minDepthThreshold={0.4} maxDepthThreshold={1.3} />
+        {/* Reflections draw the room twice, so the lighter version uses plain marble. */}
+        {isLight ? (
+          <meshStandardMaterial map={marble} color="#56606e" roughness={0.35} metalness={0.35} />
+        ) : (
+          <MeshReflectorMaterial map={marble} color="#c4d2e4" resolution={512} blur={[180, 60]} mixBlur={0.7} mixStrength={14} mirror={0.7} roughness={0.55} metalness={0.35} depthScale={0.6} minDepthThreshold={0.4} maxDepthThreshold={1.3} />
+        )}
       </mesh>
 
       <group scale={backWall.size} position-y={backWall.lower}>

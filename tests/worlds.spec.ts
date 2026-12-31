@@ -53,6 +53,31 @@ test('clicking a wall screen goes inside it', async ({ page }) => {
 test('with reduced motion, a project link opens straight away', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Projects' }).getByRole('link', { name: 'Park+' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Park+' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Park+' })).toBeVisible();
+});
+
+test('Home goes straight back to the whole room, from a screen and from a world', async ({ page }) => {
+  const home = page.getByRole('link', { name: 'Home', exact: true });
+  const wholeRoom = page.getByText('Scroll to move along the screens.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  for (let presses = 0; presses < 4; presses++) await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('link', { name: 'Go inside Park+' })).toBeVisible();
+  await home.click();
+  await expect(wholeRoom).toBeVisible();
+
+  await page.goto('/counsel');
+  await home.click();
+  await expect(wholeRoom).toBeVisible();
+  await expect(page).toHaveURL(/:4173\/$/);
+});
+
+test('Home stays visible on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  for (const path of ['/', '/raterace']) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeInViewport();
+  }
 });

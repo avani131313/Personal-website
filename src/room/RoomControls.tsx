@@ -1,12 +1,14 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { linkTo, openWithClick } from '../address';
 import { projects } from '../projects';
+import SiteLinks from '../SiteLinks';
 import { lastPlace, listenToPlace, moveTo, nearestPlace, roomView } from './roomView';
 
 /* Scroll, swipe, drag or use the arrow keys to move along the screens.
    When you stop, the camera settles in front of the nearest one. */
 function useMoving() {
-  useEffect(() => {
+  /* Layout effect: ready before the first picture, so an early key press is never lost. */
+  useLayoutEffect(() => {
     let startPlace = roomView.wantedPlace;
     let isMoving = false;
     let settleTimer = 0;
@@ -77,19 +79,7 @@ export default function RoomControls() {
 
   return (
     <>
-      <nav className="project-links" aria-label="Projects">
-        {projects.map(({ slug, name }, index) => (
-          <a
-            key={slug}
-            href={linkTo(slug)}
-            aria-current={place === index + 1 ? 'true' : undefined}
-            onClick={(event) => openWithClick(event, slug)}
-            onFocus={(event) => { if (event.target.matches(':focus-visible')) moveTo(index + 1); }}
-          >
-            {name}
-          </a>
-        ))}
-      </nav>
+      <SiteLinks current={project?.slug ?? ''} movesCamera />
 
       <div className="mover">
         <button type="button" onClick={() => moveTo(place - 1)} disabled={place === 0} aria-label="Previous screen">

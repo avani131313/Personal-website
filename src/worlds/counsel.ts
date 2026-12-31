@@ -56,12 +56,12 @@ export const counsel: WorldContent = {
     { value: '21', meaning: 'conversations in the test set for the agent' },
     { value: '5', meaning: 'actions a buyer’s own AI assistant can use' },
   ],
-  limits: 'It runs in PayPal’s test environment, so refunds are real PayPal calls but no real money moves.',
+  limits: 'It runs in PayPal’s test environment, so refunds are real PayPal calls but no real money moves. The live demo can take about a minute to wake up.',
   next: 'Onboard live merchants, follow parcels with the carriers, and create return labels.',
   stack: 'Next.js, TypeScript, Gemini, Vercel AI SDK, PayPal Orders, Payments and Disputes, MCP, Supabase, Tailwind',
   team: 'Built with Pranav Jain.',
   links: [
-    { label: 'Live demo (takes about a minute to wake up)', address: 'https://counsel-15rm.onrender.com' },
+    { label: 'Live demo', address: 'https://counsel-15rm.onrender.com' },
     { label: 'Devpost', address: 'https://devpost.com/software/counsel-ai-dispute-agent-for-paypal-merchants' },
   ],
 };

@@ -1,7 +1,8 @@
-import { CSSProperties, useEffect, useRef, useState } from 'react';
+import { CSSProperties, MouseEvent, useEffect, useRef, useState } from 'react';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/world.css';
-import { goTo, linkTo, openWithClick } from '../address';
+import { goHome, linkTo, openWithClick } from '../address';
+import SiteLinks from '../SiteLinks';
 import { projects, Slug } from '../projects';
 import { clinicquick } from './clinicquick';
 import { raterace } from './raterace';
@@ -101,7 +102,7 @@ export default function World({ slug }: { slug: Slug }) {
     page.current.scrollTop = 0;
     title.current.focus({ preventScroll: true });
     document.title = `${world.name} | Avani Tiwari`;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') goTo(''); };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') goHome(); };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
@@ -115,6 +116,15 @@ export default function World({ slug }: { slug: Slug }) {
     page.current.style.setProperty('--darkness', String(amount));
   };
 
+  /* These jump inside the page, so they leave the address alone. */
+  const jumpTo = (name: string) => (event: MouseEvent) => {
+    event.preventDefault();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    page.current.querySelector(name)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  };
+  const showDemo = jumpTo('.display');
+  const showLog = jumpTo('.log');
+
   return (
     <main ref={page} key={slug} className="world" onScroll={darken} style={{ '--light': world.light } as CSSProperties}>
       <div className="world-photo" role="img" aria-label={world.photoDescription}>
@@ -122,17 +132,21 @@ export default function World({ slug }: { slug: Slug }) {
       </div>
 
       <div className="world-bar">
-        <a className="back" href={linkTo('')} onClick={(event) => openWithClick(event, '')}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-        Control room
-      </a>
+        <a className="world-name" href={linkTo('')} onClick={goHome}>Avani Tiwari</a>
+        <SiteLinks current={slug} />
       </div>
 
       <header className="world-opening">
         <h1 ref={title} tabIndex={-1}>{world.name}</h1>
         <p className="world-line">{world.line}</p>
         <p className="world-result">{world.result}</p>
-        <Links world={world} />
+        <div className="world-actions">
+          <a className="main-action" href="#demo" onClick={showDemo}>{world.demo.videoId ? 'See the demo' : 'See the task'}</a>
+          <a href="#log-title" onClick={showLog}>Engineering log</a>
+          {world.links.map(({ label, address }) => (
+            <a key={address} href={address} target="_blank" rel="noopener">{label}</a>
+          ))}
+        </div>
       </header>
 
       <Display world={world} />
@@ -193,7 +207,7 @@ export default function World({ slug }: { slug: Slug }) {
       </section>
 
       <nav className="world-end" aria-label="Where to go next">
-        <a href={linkTo('')} onClick={(event) => openWithClick(event, '')}>Back to the control room</a>
+        <a href={linkTo('')} onClick={goHome}>Back to home</a>
         <a href={linkTo(nextProject.slug)} onClick={(event) => openWithClick(event, nextProject.slug)}>Next: {nextProject.name}</a>
       </nav>
     </main>

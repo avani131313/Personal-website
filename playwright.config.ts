@@ -2,7 +2,9 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 90_000,
+  timeout: 180_000,
+  /* Computers without a graphics card draw the room slowly, so be patient. */
+  expect: { timeout: 30_000 },
   use: { baseURL: 'http://localhost:4173', channel: 'chrome' },
   webServer: { command: 'npm run build && npm run preview', port: 4173, reuseExistingServer: true },
 });

@@ -1,5 +1,6 @@
 import { MouseEvent, useSyncExternalStore } from 'react';
 import { projects, Slug } from './projects';
+import { moveTo } from './room/roomView';
 
 /* Each world has its own address, such as /clinicquick. In the shared preview
    the page can't change its path, so there we use #clinicquick instead. */
@@ -27,6 +28,14 @@ export function openWithClick(event: MouseEvent, slug: Slug | '') {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   goTo(slug);
+}
+
+/* Home is always the whole room, never one screen of it. */
+export function goHome(event?: MouseEvent) {
+  if (event && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+  event?.preventDefault();
+  moveTo(0);
+  goTo('');
 }
 
 const eventNames = ['popstate', 'hashchange', 'addresschange'];

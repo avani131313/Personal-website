@@ -20,6 +20,6 @@ test('the LinkedIn key opens LinkedIn', async ({ page, context }) => {
   await context.route('**linkedin.com/**', (route) => route.fulfill({ body: 'LinkedIn' }));
 
   const newTab = context.waitForEvent('page');
-  await page.mouse.click(515, 516, { delay: 300 });
+  await page.mouse.click(524, 527, { delay: 300 });
   await expect(await newTab).toHaveURL(/linkedin\.com\/in\/avani-tiwari-uw/);
 });

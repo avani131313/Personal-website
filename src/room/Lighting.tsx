@@ -4,7 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { Group, Object3D, SpotLight } from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { roomPower } from './roomPower';
-import { backWall } from './roomSettings';
+import { backWall, deskForward } from './roomSettings';
 
 RectAreaLightUniformsLib.init();
 
@@ -23,7 +23,7 @@ function WallLight({ x }: { x: number }) {
 export default function Lighting() {
   const deskLight = useRef<SpotLight>(null!);
   const warmLights = useRef<Group>(null!);
-  const deskTarget = useMemo(() => { const point = new Object3D(); point.position.set(0, 0.75, -0.4); return point; }, []);
+  const deskTarget = useMemo(() => { const point = new Object3D(); point.position.set(0, 0.75, -0.4 + deskForward); return point; }, []);
 
   useFrame(() => {
     deskLight.current.intensity = roomPower.room * 12;
@@ -32,20 +32,21 @@ export default function Lighting() {
 
   return (
     <>
-      <ambientLight intensity={0.16} color="#8fb0d8" />
+      <ambientLight intensity={0.24} color="#8fb0d8" />
 
       {/* A gentle light above the desk. It gives the objects their soft shadows. */}
       <primitive object={deskTarget} />
-      <spotLight ref={deskLight} position={[-0.9, 3.3, -1.7]} target={deskTarget} color="#cfe2ff" angle={0.62} penumbra={1} decay={2} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005} shadow-normalBias={0.01} shadow-radius={6} />
+      <spotLight ref={deskLight} position={[-0.9, 3.3, -1.7 + deskForward]} target={deskTarget} color="#cfe2ff" angle={0.62} penumbra={1} decay={2} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0005} shadow-normalBias={0.01} shadow-radius={6} />
 
       <group scale={backWall.size} position-y={backWall.lower}>
         <WallLight x={-1.05} />
         <WallLight x={1.05} />
       </group>
 
+      {/* Warm light behind the screens. It also reaches the side walls, so the room does not end in black. */}
       <group ref={warmLights}>
-        <pointLight position={[-3.7, 0.7, -5.3]} color="#ffa64d" intensity={7} distance={5} />
-        <pointLight position={[3.7, 0.7, -5.3]} color="#ffa64d" intensity={7} distance={5} />
+        <pointLight position={[-3.9, 0.9, -4.4]} color="#ffa64d" intensity={9} distance={6} />
+        <pointLight position={[3.9, 0.9, -4.4]} color="#ffa64d" intensity={9} distance={6} />
       </group>
 
       {/* A faint light from behind you, so dark objects keep their shape. */}

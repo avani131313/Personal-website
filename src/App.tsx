@@ -1,6 +1,6 @@
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useAddress } from './address';
+import { goHome, linkTo, useAddress } from './address';
 import { projects, Slug } from './projects';
 import DetectionBox from './room/DetectionBox';
 import RoomControls from './room/RoomControls';
@@ -82,7 +82,7 @@ export default function App() {
         <div className={address ? 'room-text is-leaving' : 'room-text'}>
           <DetectionBox />
           <header className="intro">
-            <h1>Avani Tiwari</h1>
+            <h1><a href={linkTo('')} onClick={goHome}>Avani Tiwari</a></h1>
             <p>I build machine learning products.</p>
           </header>
           <RoomControls />

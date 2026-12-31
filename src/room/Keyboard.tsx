@@ -41,7 +41,10 @@ function makeLabel(text: string, width: number, depth: number, highlighted: bool
   pen.textBaseline = 'middle';
   const textSize = highlighted ? 112 : text.length > 1 ? 34 : 62;
   pen.font = `${highlighted ? 650 : 500} ${textSize}px "Inter Tight Variable", sans-serif`;
-  pen.fillText(text, canvas.width / 2, canvas.height / 2);
+  /* You see the keys at a low angle, so tall letters look normal from the chair. */
+  pen.translate(canvas.width / 2, canvas.height / 2);
+  pen.scale(1, 1.5);
+  pen.fillText(text, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 16;

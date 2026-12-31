@@ -93,7 +93,8 @@ avani-website/
     worlds/                Full-size world photos and demo pictures
   src/
     projects.ts            The four project names, addresses and one-line texts
-    address.ts             Page addresses and links inside the site
+    address.ts             Page addresses, links inside the site and goHome()
+    SiteLinks.tsx          The menu: Home and the four projects
     main.tsx               Starts React and loads the font
     App.tsx                Switches between the room and a world
     styles/site.css        Room CSS and colour variables
@@ -124,7 +125,7 @@ avani-website/
       textures.ts          Wood, marble, metal and other patterns, drawn in code
   tests/
     room.spec.ts           Two tests for the room
-    worlds.spec.ts         Seven tests for the worlds and moving around
+    worlds.spec.ts         Nine tests for the worlds, moving around and Home
 ```
 
 ---
@@ -140,11 +141,13 @@ avani-website/
 - All four worlds, each with a demo picture, an engineering log, steps, results, limits and links.
 - Direct links: `/clinicquick`, `/raterace`, `/counsel`, `/parkplus`.
 - If the 3D fails, the project links still work.
+- A Home button in the room and in every world, at every window size. Avani's name goes home too. Home always shows the whole room.
+- A lighter version of the room for slow computers: no glow, no floor reflections, fewer pixels.
 - Name and line in HTML, shown before the 3D loads.
 - A normal full keyboard with seven highlighted keys. LinkedIn, GitHub, Devpost and Email are the back row. About me, Résumé (the space bar) and Contact are the front row.
 - LinkedIn, GitHub, Devpost and Email keys, set up to open their links.
 - Reduced motion support for the opening, the camera and the small monitors.
-- Nine Playwright tests, all passing on 31 December 2026.
+- Eleven Playwright tests, all passing on 31 December 2026.
 - Code is on GitHub: https://github.com/avani131313/Personal-website (branch `main`). The worlds may still need to be committed.
 
 ---
@@ -211,6 +214,8 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 | The engineering log comes before "How it works" | Recruiters want to see problems, decisions and trade-offs |
 | Every log entry says "My work" or "With the team" | It is honest about team projects and makes Avani's part clear |
 | The log uses words from the room: Note, Lot, Exhibit, Bay | A small link to each theme without extra decoration |
+| All four screens fit in the main view | The outer screens turn only 18 degrees and the camera sits further back, so ClinicQuick and Park+ are not cut off |
+| Key labels are drawn 1.5 times taller | The keys are seen at a low angle, so this makes the letters look normal |
 | Almost no animation inside a world | Avani asked for this. The photo settles once, and the text stays still |
 | Simple code and plain names | Avani is learning from this code and wants to follow it |
 
@@ -254,7 +259,9 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 | Moving along | Scroll, drag, swipe, arrow keys or buttons. The camera settles in front of the nearest screen |
 | Detection box | Snaps round a hovered screen or link key, or the screen you stopped at. On touch it cycles in the whole-room view |
 | Going inside | The camera flies in for 1.35 seconds, then the page fades to the world and the photo widens |
-| Coming back | Back button, browser back or Escape. The camera comes out of the same screen in 1.1 seconds |
+| Home | The Home button, Avani's name or Escape. From a world, the camera pulls back to the whole room in 1.1 seconds |
+| Browser back | Returns to the screen the visitor came from |
+| AVANI sign | Fades out when the camera looks at one screen, so half a word never shows |
 | Reduced motion inside | A short fade instead of the flight |
 
 **Planned**
@@ -267,12 +274,12 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 
 - **Three keys do nothing yet:** About me, Résumé and Contact.
 - **Speed is untested on real devices:** checks so far used still pictures from a computer without a graphics card. Test on Avani's MacBook Air and a phone.
-- **Floor reflections cost speed:** `MeshReflectorMaterial` draws the scene a second time. If the room is slow, lower its `resolution` first, then the `dpr` in `RoomCanvas.tsx`.
+- **Speed safeguard:** `RoomCanvas.tsx` switches to the lighter room if it runs below 40 frames a second. If it switches too often on normal laptops, change `bounds` there.
 - **Phones:** the room shows one screen at a time and the worlds fit, but this was checked only in a simulated phone.
 - **Accessibility:** keyboard and screen reader users can reach the projects, but not the 3D keyboard keys yet.
 - **Videos in the shared preview:** they open on YouTube, because the preview can't show other sites inside it. On the real site they play in place.
 - **No link preview image yet.**
-- **The keyboard test clicks a fixed position:** `(515, 516)` in a 1400 x 790 window. Update it if the camera or keyboard moves.
+- **The keyboard test clicks a fixed position:** `(524, 527)` in a 1400 x 790 window. Update it if the camera or keyboard moves.
 
 ---
 

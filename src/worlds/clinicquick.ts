@@ -3,7 +3,7 @@ import { WorldContent } from './worldTypes';
 export const clinicquick: WorldContent = {
   slug: 'clinicquick',
   name: 'ClinicQuick',
-  line: 'An AI assistant interviews the patient before the visit. The clinic gets one clear page.',
+  line: 'An AI assistant interviews the patient before the visit. The clinic gets a clear summary.',
   result: '1st Runner-up, PointClickCare Challenge, Hack the Valley 11',
   photoDescription: 'Two doctors and a nurse walking down a hospital corridor at night',
   light: '#b9dcf5',

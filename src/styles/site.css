@@ -23,7 +23,7 @@ body {
   position: fixed;
   top: clamp(20px, 3.4vw, 44px);
   left: clamp(20px, 3.4vw, 48px);
-  max-width: 340px;
+  max-width: min(340px, calc(100vw - 150px));
   pointer-events: none;
 }
 
@@ -74,22 +74,31 @@ a, button { color: inherit; font: inherit; }
   white-space: nowrap;
 }
 
-.project-links {
+.intro h1 a { color: inherit; pointer-events: auto; text-decoration: none; }
+
+.site-links { display: flex; align-items: center; gap: 2px; }
+.room-text .site-links {
   position: fixed;
-  top: clamp(14px, 2.6vw, 36px);
+  top: clamp(14px, 2.4vw, 34px);
   right: clamp(12px, 2.6vw, 40px);
-  display: flex;
-  gap: 4px;
 }
-.project-links a {
-  padding: 12px 10px;
-  color: var(--quiet-text);
+.site-links a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: #d3dbe2;
   font-size: 16px;
   text-decoration: none;
   text-shadow: 0 1px 8px var(--navy);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
-.project-links a:hover, .project-links a[aria-current] { color: var(--text); }
-.project-links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.site-links a:hover { background: rgb(255 255 255 / 0.12); color: var(--text); }
+.site-links a[aria-current] { background: rgb(5 8 13 / 0.72); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22); }
+.site-links .home-link { margin-right: 6px; background: rgb(5 8 13 / 0.72); color: var(--text); font-weight: 600; }
+.site-links .home-link:hover { background: #22303d; }
 
 .mover {
   position: fixed;
@@ -120,8 +129,9 @@ a, button { color: inherit; font: inherit; }
 .mover button:hover { background: rgb(255 255 255 / 0.1); }
 .mover button:disabled { opacity: 0.3; cursor: default; background: none; }
 
-@media (max-width: 760px) {
-  .project-links { display: none; }
+@media (max-width: 860px) {
+  .room-text .project-link { display: none; }
+  .world-bar .project-link { display: none; }
   .mover { width: calc(100vw - 20px); justify-content: space-between; }
 }
 

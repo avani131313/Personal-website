@@ -8,9 +8,9 @@ import Lighting from './Lighting';
 import CameraMoves from './CameraMoves';
 import { DetectionFinder } from './Detection';
 import Effects from './Effects';
-import { colors } from './roomSettings';
+import { colors, deskForward } from './roomSettings';
 
-export default function ControlRoom() {
+export default function ControlRoom({ isLight }: { isLight: boolean }) {
   useEffect(switchOnRoom, []);
 
   return (
@@ -18,13 +18,15 @@ export default function ControlRoom() {
       <color attach="background" args={[colors.navy]} />
       <fogExp2 attach="fog" args={['#070b12', 0.032]} />
       <Lighting />
-      <Architecture />
+      <Architecture isLight={isLight} />
       <ProjectScreens />
-      <Desk />
-      <AmbientScreens />
+      <group position-z={deskForward}>
+        <Desk />
+        <AmbientScreens />
+      </group>
       <CameraMoves />
       <DetectionFinder />
-      <Effects />
+      <Effects isLight={isLight} />
     </>
   );
 }

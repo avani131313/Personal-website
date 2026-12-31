@@ -19,7 +19,7 @@ function inFrontOf(index: number, distance: number): Pose {
 function poseAt(place: number, windowShape: number): Pose {
   if (place === 0) {
     /* On narrow windows the camera steps back so the middle screens still fit. */
-    const stepBack = Math.max(0, 1.77 - windowShape) * 1.25;
+    const stepBack = Math.min(1.5, Math.max(0, 1.77 - windowShape) * 2);
     return {
       position: new Vector3(cameraHome.x, cameraHome.y, cameraHome.z + stepBack),
       target: new Vector3(cameraTarget.x, cameraTarget.y, cameraTarget.z),
