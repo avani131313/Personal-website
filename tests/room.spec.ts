@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+/* Most tests start in the main room. The entrance has its own tests. */
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem('portfolio-entered', 'yes')); });
+
 test('the name shows and the 3D room starts without errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

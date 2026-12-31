@@ -2,7 +2,8 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BoxGeometry, CanvasTexture, EdgesGeometry, ExtrudeGeometry, Group, Shape, SRGBColorSpace } from 'three';
 import { speckleTexture } from '../../room/textures';
-import { Box, LightPanel } from '../parts';
+import { usePalette } from '../../room/palette';
+import { Box, LightPanel, Strip } from '../parts';
 
 /* Turns a side view into a car body with soft edges. */
 function sideView(points: [number, number][], width: number, soft: number) {
@@ -27,7 +28,7 @@ const label = (() => {
       pen.fillStyle = '#6fdcff';
       pen.fillRect(0, 0, 256, 72);
       pen.fillStyle = '#04222e';
-      pen.font = '600 46px "Geist Variable", sans-serif';
+      pen.font = '600 46px "DM Sans", sans-serif';
       pen.textAlign = 'center';
       pen.fillText(text, 128, 52);
       const texture = new CanvasTexture(canvas);
@@ -92,8 +93,9 @@ function MovingCar() {
 }
 
 export default function Garage() {
+  const palette = usePalette();
   const concrete = useMemo(() => { const texture = speckleTexture(60, 9); texture.repeat.set(3, 2); return texture; }, []);
-  const wall = <meshStandardMaterial color="#6d7072" roughness={0.95} bumpMap={concrete} bumpScale={1.4} />;
+  const wall = <meshStandardMaterial color={palette.wall} roughness={0.95} bumpMap={concrete} bumpScale={1.4} />;
   return (
     <group>
       <Box size={[16, 3.7, 0.2]} at={[0, 0, -17]}>{wall}</Box>
@@ -103,24 +105,26 @@ export default function Garage() {
           {[-13, -8.6, -4.2, 0.2].map((z) => (
             <group key={z}>
               <Box size={[0.5, 3.7, 0.5]} at={[side * 2.55, 0, z]}>{wall}</Box>
-              <Box size={[0.52, 0.5, 0.52]} at={[side * 2.55, 0.35, z]} color="#d79a2c" roughness={0.7} />
+              <Box size={[0.52, 0.5, 0.52]} at={[side * 2.55, 0.35, z]} color={palette.key} roughness={0.6} />
               <Box size={[0.535, 0.16, 0.535]} at={[side * 2.55, 0.52, z]} color="#15171a" roughness={0.7} />
             </group>
           ))}
-          {[-15, -10.8, -6.4, -2].map((z) => <LightPanel key={z} size={[0.16, 1.7]} at={[side * 3.9, 3.55, z]} color={side < 0 ? '#ffc37a' : '#e6f1ff'} power={2.6} />)}
-          {[-11, -6.4, -1.8].map((z) => <pointLight key={z} position={[side * 3.9, 3.2, z]} color={side < 0 ? '#ffb35c' : '#d7e8ff'} intensity={24} distance={9} />)}
+          {[-15, -10.8, -6.4, -2].map((z) => <LightPanel key={z} size={[0.16, 1.7]} at={[side * 3.9, 3.55, z]} color={side < 0 ? palette.accent : palette.second} power={1.9} />)}
+          {[-11, -6.4, -1.8].map((z) => <pointLight key={z} position={[side * 3.9, 3.2, z]} color={side < 0 ? palette.accent : palette.second} intensity={22} distance={9} />)}
           {/* Painted lines between the bays */}
           {[-12.6, -9.9, -7.2, -4.5, -1.8].map((z) => <Box key={z} size={[3.6, 0.004, 0.09]} at={[side * 5.2, 0.004, z]} color="#d9dcda" roughness={0.8} />)}
         </group>
       ))}
-      <Box size={[16, 0.2, 24]} at={[0, 3.7, -6]} color="#3d4043" roughness={1} />
+      <Box size={[16, 0.2, 24]} at={[0, 3.7, -6]} color={palette.side} roughness={1} />
+      {/* Guide lights along the lane */}
+      {[-1, 1].map((side) => <Strip key={side} size={[0.05, 0.012, 22]} at={[side * 1.95, 0.008, -6]} color={palette.trim} />)}
       {[-14, -9.4, -4.8, -0.2].map((z) => <Box key={z} size={[15, 0.34, 0.45]} at={[0, 3.36, z]}>{wall}</Box>)}
       <Car x={-4.6} z={-3.4} color="#7d1f22" faces="front" />
       <Car x={-4.7} z={-8.8} color="#c9ced2" faces="rear" />
       <Car x={4.6} z={-3.2} color="#c4c9cf" faces="rear" />
       <Car x={4.7} z={-8.6} color="#274a6b" faces="front" />
       <MovingCar />
-      <hemisphereLight args={['#cfd8e2', '#4a4640', 0.95]} />
+      <hemisphereLight args={[palette.light, palette.side, 0.7]} />
     </group>
   );
 }

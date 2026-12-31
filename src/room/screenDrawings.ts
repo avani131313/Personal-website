@@ -8,33 +8,33 @@ import { getPicture, projectClips, sizeOf } from './liveClips';
 /* Draws what each wall screen shows. "time" is in seconds, so the pictures move. */
 export type Pen = CanvasRenderingContext2D;
 
-const font = (weight: number, size: number) => `${weight} ${size}px "Geist Variable", sans-serif`;
-const ink = '#eef3f7';
-const quiet = '#a9b6c1';
-const cyan = '#6fdcff';
-const amber = '#ffb35c';
+const font = (weight: number, size: number) => `${weight} ${size}px "Space Grotesk", sans-serif`;
+const ink = '#f1efe8';
+const quiet = '#c2c9c9';
+const cyan = '#86e3ed';
+const amber = '#e8b780';
 const side = 56;
 
 /* The last part of every screen: its name, one line and an arrow. */
 export const labelHeight = 208;
 export function drawLabel(pen: Pen, item: WallItem, width: number, height: number, time: number) {
   const top = height - labelHeight;
-  pen.fillStyle = '#0b1118';
+  pen.fillStyle = '#111a1e';
   pen.fillRect(0, top, width, labelHeight);
   pen.fillStyle = 'rgba(255,255,255,0.14)';
   pen.fillRect(0, top, width, 2);
 
   const arrowRoom = 130;
-  let size = 76;
-  do { pen.font = font(600, size); size -= 2; } while (pen.measureText(item.name).width > width - side * 2 - arrowRoom);
+  let size = 70;
+  do { pen.font = font(700, size); size -= 2; } while (pen.measureText(item.name).width > width - side * 2 - arrowRoom);
   pen.textBaseline = 'alphabetic';
   pen.textAlign = 'left';
   pen.fillStyle = ink;
   pen.fillText(item.name, side - 3, top + 92);
 
   pen.fillStyle = quiet;
-  pen.font = font(450, 33);
-  wrap(pen, item.line, side, top + 138, width - side * 2 - arrowRoom, 40, 2);
+  pen.font = font(450, 36);
+  wrap(pen, item.line, side, top + 138, width - side * 2 - arrowRoom, 42, 2);
 
   const x = width - side - 40, y = top + labelHeight / 2;
   const nudge = Math.max(0, Math.sin(time * 2.2)) * 7;
@@ -193,7 +193,7 @@ function drawCertifications(pen: Pen, width: number, height: number, time: numbe
   }
 }
 
-export function drawScreen(pen: Pen, item: WallItem, width: number, height: number, time: number) {
+export function drawScreen(pen: Pen, item: WallItem, width: number, height: number, time: number, separateClip = false) {
   const top = height - labelHeight;
   pen.textBaseline = 'alphabetic';
   pen.textAlign = 'left';
@@ -209,12 +209,15 @@ export function drawScreen(pen: Pen, item: WallItem, width: number, height: numb
   else if (item.slug === 'skills') drawSkills(pen, width, top, time);
   else if (item.slug === 'certifications') drawCertifications(pen, width, top, time);
   else if (item.hasClip) {
-    /* The whole app stays visible: nothing is cut off at the sides. */
-    const picture = getPicture(item.slug);
-    if (picture) {
-      const full = sizeOf(picture);
-      const tall = (width * full.height) / full.width;
-      pen.drawImage(picture, 0, Math.max(0, (top - tall) / 2), width, tall);
+    // The project preview is a distinct GPU video texture on top of this panel.
+    if (!separateClip) {
+      const picture = getPicture(item.slug);
+      if (picture) {
+        const full = sizeOf(picture);
+        const scale = Math.min(width / full.width, top / full.height);
+        const wide = full.width * scale, tall = full.height * scale;
+        pen.drawImage(picture, (width - wide) / 2, (top - tall) / 2, wide, tall);
+      }
     }
   } else {
     pen.fillStyle = cyan;

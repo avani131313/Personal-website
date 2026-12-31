@@ -13,6 +13,7 @@ export default function SiteLinks({ current }: { current: string }) {
         </svg>
         Home
       </a>
+      <a className="quick-link" href={linkTo('quick')} onClick={e => openWithClick(e, 'quick')}>Quick view ↗</a>
       <button type="button" className="menu-button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>Menu</button>
       <div className={isOpen ? 'page-links is-open' : 'page-links'}>
         {sections.map(({ slug, name }) => (

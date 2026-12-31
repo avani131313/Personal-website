@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3 } from 'three';
-import { cameraFieldOfView, cameraHome, cameraTarget, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
+import { entrance, entranceStep } from './entrance';
+import { cardPlace, cameraFieldOfView, cameraHome, cameraTarget, corridor, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
 import { roomView } from './roomView';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,6 +39,17 @@ function blend(from: Pose, to: Pose, amount: number): Pose {
   };
 }
 
+/* The way in: from the far end of the corridor to the key card. The last part goes to the room. */
+function poseInCorridor(windowShape: number): Pose {
+  const cardFits = Math.max(1.75, 0.84 / (viewHeightAtOneMetre * windowShape));
+  const start = new Vector3(0, 1.5, corridor.endZ - 1.6);
+  const atCard = new Vector3(0, 1.46, cardPlace.stand[2] + cardFits);
+  return {
+    position: start.lerp(atCard, entrance.walk),
+    target: new Vector3(0, MathUtils.lerp(1.42, 1.2, entrance.walk), cardPlace.stand[2] - 0.4),
+  };
+}
+
 export default function CameraMoves() {
   useFrame(({ camera, pointer, clock, size }, secondsPassed) => {
     const windowShape = size.width / size.height;
@@ -65,6 +77,14 @@ export default function CameraMoves() {
       const coversWidth = width / (viewHeightAtOneMetre * windowShape);
       const inside = inFrontOf(roomView.screen, Math.min(coversHeight, coversWidth) * 0.94);
       pose = blend(pose, inside, roomView.flight);
+    }
+
+    if (entranceStep() !== 'done') {
+      const corridorPose = poseInCorridor(windowShape);
+      corridorPose.position.x += pointer.x * 0.1 * (1 - entrance.enter);
+      /* While you walk through the door you look straight ahead, not down at the stand. */
+      corridorPose.target.lerp(new Vector3(0, 1.4, 4), MathUtils.smoothstep(entrance.card, 0.4, 1));
+      pose = blend(corridorPose, pose, entrance.enter);
     }
 
     camera.position.copy(pose.position);

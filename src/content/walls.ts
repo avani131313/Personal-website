@@ -20,5 +20,5 @@ export const walls: Record<WallName, WallItem[]> = {
 
 export const projectsScreen = sections.findIndex((section) => section.slug === 'projects');
 export const isProject = (slug: string) => projects.some((project) => project.slug === slug);
-export const isKnown = (slug: string) => isProject(slug) || sections.some((section) => section.slug === slug);
+export const isKnown = (slug: string) => slug === "quick" || isProject(slug) || sections.some((section) => section.slug === slug);
 export const wallOf = (slug: string): WallName => (slug === 'projects' || isProject(slug) ? 'projects' : 'home');

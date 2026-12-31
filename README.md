@@ -1,6 +1,6 @@
 # Avani's website
 
-A 3D control room built with React, Vite, TypeScript and React Three Fiber.
+A 3D control room, reached through a corridor, built with React, Vite, TypeScript and React Three Fiber.
 
     npm install
     npm run dev      # open http://localhost:5173

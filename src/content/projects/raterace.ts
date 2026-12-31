@@ -4,7 +4,7 @@ export const project: Project = {
   slug: 'raterace',
   name: 'RateRace',
   line: 'Providers bid live to deliver the most money to your family.',
-  result: '1st place and $5,000, Velocity x Stellar hackathon',
+  result: 'Overall winner · $5,000 · Velocity x Stellar Innovation Challenge',
   order: 2,
   place: 'auction',
   hasClip: true,

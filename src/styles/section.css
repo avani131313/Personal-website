@@ -41,3 +41,17 @@
   .about, .skills, .certificates { grid-template-columns: 1fr; }
   .jobs > li { grid-template-columns: 1fr; }
 }
+.section-page { background:radial-gradient(ellipse at 85% 8%,#1a2c2d 0%,#10191d 27%,#0b1014 65%); }
+.section-page .page-bar { background:#0b1014eb; }
+.section-inside { max-width:1140px; padding-top:clamp(100px,14vh,145px); }
+.section-page h1 { font-weight:700; letter-spacing:-.045em; font-size:clamp(42px,6.3vw,86px); }
+.section-inside>header { border-bottom:1px solid var(--line); padding-bottom:24px; }
+.section-inside>header p { font-size:18px; }
+.about-words { font-size:clamp(20px,2.1vw,27px); line-height:1.48; }
+.about dt,.job-dates { font-family:var(--mono); font-size:12px; font-weight:400; }
+.jobs { border-top:0; }.jobs>li { padding:28px 0; }.jobs ul { font-size:16px; list-style:disc; padding-left:16px; }
+.skills li { border-radius:4px; background:#1a2529; box-shadow:none; border:1px solid var(--line); font-size:14px; padding:8px 13px; }
+.section-next { color:var(--cyan); font-size:16px; text-decoration:none; }
+.section-page { background:radial-gradient(ellipse at 85% 8%,color-mix(in srgb,var(--panel) 85%,var(--cyan) 15%),var(--navy) 68%); }
+.section-page .page-bar { background:color-mix(in srgb,var(--navy) 94%,transparent); }
+.skills li {background:var(--panel);}

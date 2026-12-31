@@ -8,6 +8,9 @@ import { startDetecting, stopDetecting } from './Detection';
 import { KeyInfo, KeyRow } from './keyboardKeys';
 import { roomPower } from './roomPower';
 import { degrees } from './roomSettings';
+import { usePalette } from './palette';
+import { projectCover } from './projectCover';
+import { legendId } from './KeyboardLegends';
 
 const unit = 0.094;
 const gap = 0.009;
@@ -30,35 +33,39 @@ function makeKeycap(width: number, depth: number): BufferGeometry {
 }
 
 const looks = {
-  plain: { cap: '#1c1f24', text: '#c3ccd4', size: 40, weight: 450 },
-  stack: { cap: '#23282f', text: '#eef3f7', size: 66, weight: 500 },
-  light: { cap: '#dedcd6', text: '#14171b', size: 78, weight: 600 },
+  plain: { cap: '#1c1f24', text: '#eef0ff', size: 48, weight: 400 },
+  stack: { cap: '#23282f', text: '#eef3f7', size: 72, weight: 700 },
+  light: { cap: '#dedcd6', text: '#14171b', size: 94, weight: 700 },
 };
 
-function makeLabel(info: KeyInfo, width: number, depth: number) {
+function makeLabel(info: KeyInfo, width: number, depth: number, ink: string) {
   const look = looks[info.look];
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(width * 2000);
-  canvas.height = Math.round(depth * 2000);
+  canvas.width = Math.round(width * 3600);
+  canvas.height = Math.round(depth * 3600);
   const pen = canvas.getContext('2d')!;
-  pen.fillStyle = look.text;
+  pen.fillStyle = ink;
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
-  let size = look.size;
-  do { pen.font = `${look.weight} ${size}px "Geist Variable", sans-serif`; size -= 2; } while (pen.measureText(info.label).width > canvas.width - 24);
+  const legend = info.look === 'plain' ? info.label : info.label.toUpperCase();
+  let size = look.size * 1.8;
+  do { pen.font = `${look.weight} ${size}px "${info.look === 'plain' ? 'DM Mono' : 'Space Grotesk'}", sans-serif`; size -= 2; } while (pen.measureText(legend).width > canvas.width - 36);
   /* You see the keys at a low angle, so slightly tall letters look normal. */
   pen.translate(canvas.width / 2, canvas.height / 2);
-  pen.scale(1, 1.3);
-  pen.fillText(info.label, 0, 0);
+  pen.scale(1, 1.08);
+  pen.fillText(legend, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 16;
   return texture;
 }
 
-type KeyProps = { info: KeyInfo; x: number; z: number; width: number; depth: number };
+type KeyProps = { info: KeyInfo; x: number; z: number; width: number; depth: number; legend?: string };
 
-function Key({ info, x, z, width, depth }: KeyProps) {
+function Key({ info, x, z, width, depth, legend }: KeyProps) {
+  const palette = usePalette();
+  const capColor = info.look === 'light' ? palette.key : palette.cap;
+  const ink = info.look === 'light' ? palette.keyInk : looks[info.look].text;
   const goesSomewhere = Boolean(info.address || info.page);
   const [isHovered, setIsHovered] = useState(false);
   const isPressed = useRef(false);
@@ -66,19 +73,31 @@ function Key({ info, x, z, width, depth }: KeyProps) {
   const capShape = useRef<Mesh>(null!);
   const capMaterial = useRef<MeshStandardMaterial>(null!);
   const labelMaterial = useRef<MeshBasicMaterial>(null!);
+  const labelPlane = useRef<Mesh>(null!);
+  const browserLegend = useRef<HTMLElement | null>(null);
   const shape = useMemo(() => makeKeycap(width, depth), [width, depth]);
-  const label = useMemo(() => makeLabel(info, width, depth), [info, width, depth]);
+  const label = useMemo(() => makeLabel(info, width, depth, ink), [info, width, depth, ink]);
   useEffect(() => () => { shape.dispose(); label.dispose(); }, [shape, label]);
   useCursor(isHovered && goesSomewhere);
 
-  useFrame((_, secondsPassed) => {
+  useFrame(({camera,size}, secondsPassed) => {
     labelMaterial.current.opacity = 0.15 + roomPower.room * 0.85;
     if (info.look === 'plain') return;
     const pushedDown = isPressed.current ? 0.016 : 0;
     cap.current.position.y = MathUtils.damp(cap.current.position.y, keyRestHeight - pushedDown, 26, secondsPassed);
     /* Light keys glow a little by themselves, so their words are always readable. */
-    const glow = info.look === 'light' ? 0.34 + (isHovered ? 0.3 : 0) : isHovered ? 0.5 : 0.12;
+    const glow = info.look === 'light' ? 0.17 + (isHovered ? 0.28 : 0) : isHovered ? 0.5 : 0.12;
     capMaterial.current.emissiveIntensity = MathUtils.damp(capMaterial.current.emissiveIntensity, glow * roomPower.room, 12, secondsPassed);
+    if (legend) {
+      const element = browserLegend.current ?? (browserLegend.current = document.getElementById(legend));
+      if (element && labelPlane.current) {
+        camera.updateMatrixWorld();
+        labelPlane.current.updateWorldMatrix(true,false);
+        projectCover(element,labelPlane.current.matrixWorld,camera,size,width,depth);
+        element.style.opacity=String(roomPower.room);
+        labelMaterial.current.opacity=0;
+      }
+    }
   });
 
   const follow = () => {
@@ -100,9 +119,9 @@ function Key({ info, x, z, width, depth }: KeyProps) {
   return (
     <group ref={cap} position={[x, keyRestHeight, z]} {...actions}>
       <mesh ref={capShape} geometry={shape} castShadow receiveShadow>
-        <meshStandardMaterial ref={capMaterial} color={looks[info.look].cap} roughness={0.62} emissive={looks[info.look].cap} emissiveIntensity={0} />
+        <meshStandardMaterial ref={capMaterial} color={capColor} roughness={0.62} emissive={capColor} emissiveIntensity={0} />
       </mesh>
-      <mesh position-y={keyHeight / 2 + 0.0008} rotation-x={-Math.PI / 2}>
+      <mesh ref={labelPlane} position-z={info.look === 'light' ? 0.011 : 0} position-y={keyHeight / 2 + 0.0008} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[width, depth]} />
         <meshBasicMaterial ref={labelMaterial} map={label} transparent depthWrite={false} toneMapped={false} />
       </mesh>
@@ -110,27 +129,27 @@ function Key({ info, x, z, width, depth }: KeyProps) {
   );
 }
 
-type KeyboardProps = { rows: KeyRow[]; position: [number, number, number]; size?: number; tilt?: number };
+type KeyboardProps = { rows: KeyRow[]; position: [number, number, number]; size?: number; tilt?: number; legendScope?: string };
 
-export default function Keyboard({ rows, position, size = 1, tilt = 13 }: KeyboardProps) {
+export default function Keyboard({ rows, position, size = 1, tilt = 13, legendScope }: KeyboardProps) {
   const boardDepth = unit * rows.reduce((total, row) => total + row.depth, 0);
 
   /* Work out where each key sits: rows from back to front, keys from left to right. */
   const placedKeys = useMemo(() => {
     let rowStart = -boardDepth / 2;
-    return rows.flatMap((row) => {
+    return rows.flatMap((row, r) => {
       const rowDepth = row.depth * unit;
       const z = rowStart + rowDepth / 2;
       rowStart += rowDepth;
       let keyStart = -boardWidth / 2;
-      return row.keys.map((info) => {
+      return row.keys.map((info, c) => {
         const keyWidth = info.size * unit;
         const x = keyStart + keyWidth / 2;
         keyStart += keyWidth;
-        return { info, x, z, width: keyWidth - gap, depth: rowDepth - gap };
+        return { info, x, z, width: keyWidth - gap, depth: rowDepth - gap, legend: legendScope && info.look==='light' ? legendId(legendScope,r,c) : undefined };
       });
     });
-  }, [rows, boardDepth]);
+  }, [rows, boardDepth, legendScope]);
 
   return (
     <group position={position} rotation-x={degrees(tilt)} scale={size}>

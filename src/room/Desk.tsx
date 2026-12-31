@@ -4,9 +4,11 @@ import { CatmullRomCurve3, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry
 import Keyboard from './Keyboard';
 import { homeKeyboard } from './keyboardKeys';
 import { speckleTexture, woodTexture } from './textures';
-import { colors, degrees, deskHeight } from './roomSettings';
+import { usePalette } from './palette';
+import { degrees, deskHeight } from './roomSettings';
 
 function Mug() {
+  const palette = usePalette();
   const cup = useMemo(() => {
     const outline: [number, number][] = [[0, 0], [0.098, 0], [0.108, 0.008], [0.113, 0.03], [0.116, 0.265], [0.114, 0.271], [0.109, 0.271], [0.107, 0.262], [0.103, 0.03], [0, 0.026]];
     return new LatheGeometry(outline.map(([radius, height]) => new Vector2(radius, height)), 72);
@@ -15,11 +17,11 @@ function Mug() {
   return (
     <group position={[-1.52, deskHeight, -0.5]}>
       <mesh geometry={cup} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#0a0a0c" roughness={0.22} clearcoat={1} clearcoatRoughness={0.12} side={2} />
+        <meshPhysicalMaterial color={palette.key} roughness={0.38} clearcoat={0.7} clearcoatRoughness={0.2} side={2} />
       </mesh>
       <mesh castShadow>
         <tubeGeometry args={[handle, 40, 0.014, 16]} />
-        <meshPhysicalMaterial color="#0a0a0c" roughness={0.22} clearcoat={1} />
+        <meshPhysicalMaterial color={palette.key} roughness={0.38} clearcoat={0.7} />
       </mesh>
       <mesh position-y={0.238} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.105, 48]} />
@@ -30,17 +32,18 @@ function Mug() {
 }
 
 function NotebookAndPen() {
+  const palette = usePalette();
   return (
     <group position={[-1.2, deskHeight + 0.016, -0.02]} rotation-y={degrees(24)}>
       <RoundedBox args={[0.5, 0.012, 0.66]} radius={0.005} position-y={0.007} castShadow receiveShadow>
-        <meshStandardMaterial color="#0d0e11" roughness={0.75} />
+        <meshStandardMaterial color={palette.side} roughness={0.75} />
       </RoundedBox>
       <mesh position={[0.004, 0.034, 0]} castShadow>
         <boxGeometry args={[0.478, 0.042, 0.638]} />
         <meshStandardMaterial color="#b9ad98" roughness={0.95} />
       </mesh>
       <RoundedBox args={[0.5, 0.012, 0.66]} radius={0.005} position-y={0.061} castShadow receiveShadow>
-        <meshStandardMaterial color="#0d0e11" roughness={0.7} />
+        <meshStandardMaterial color={palette.side} roughness={0.62} />
       </RoundedBox>
       <group position={[0.02, 0.082, -0.1]} rotation={[0, degrees(28), Math.PI / 2]}>
         <mesh castShadow><cylinderGeometry args={[0.0135, 0.0135, 0.36, 28]} /><meshStandardMaterial color="#111317" metalness={0.8} roughness={0.25} /></mesh>
@@ -70,7 +73,7 @@ function Mouse() {
         <meshPhysicalMaterial color="#1b1d21" roughness={0.42} clearcoat={0.25} />
       </mesh>
       <mesh geometry={body} scale={[1.03, 0.12, 1.02]} position-y={0.004}>
-        <meshBasicMaterial color={[0.25, 1.25, 1.9]} />
+        <meshStandardMaterial color="#1a0f16" />
       </mesh>
       <mesh position={[0, 0.076, -0.1]} rotation-z={Math.PI / 2}>
         <cylinderGeometry args={[0.014, 0.014, 0.014, 32]} />
@@ -85,7 +88,8 @@ function Mouse() {
 }
 
 export default function Desk() {
-  const wood = useMemo(() => { const texture = woodTexture(); texture.repeat.set(0.28, 0.5); return texture; }, []);
+  const palette = usePalette();
+  const wood = useMemo(() => { const texture = woodTexture(true); texture.repeat.set(0.28, 0.5); return texture; }, []);
   const felt = useMemo(() => { const texture = speckleTexture(10, 21); texture.repeat.set(5, 5); return texture; }, []);
 
   /* The far edge of the desk curves away from you. */
@@ -115,12 +119,15 @@ export default function Desk() {
   return (
     <group>
       <mesh geometry={deskTop} rotation-x={Math.PI / 2} position-y={deskHeight - 0.012} castShadow receiveShadow>
-        <meshStandardMaterial map={wood} color={colors.wood} roughness={0.5} bumpMap={wood} bumpScale={0.8} />
+        <meshStandardMaterial map={wood} color={palette.desk} roughness={0.42} metalness={0.12} bumpMap={wood} bumpScale={0.5} />
       </mesh>
+      {/* The front of the desk, which you see when you walk in */}
+      <RoundedBox args={[4.7, deskHeight - 0.09, 0.05]} radius={0.012} position={[0, (deskHeight - 0.09) / 2, 0.12]}><meshStandardMaterial map={wood} color={palette.side} roughness={0.5} /></RoundedBox>
+      <mesh position={[0, deskHeight - 0.1, 0.155]}><boxGeometry args={[4.6, 0.012, 0.012]} /><meshBasicMaterial color={palette.accent} toneMapped={false} /></mesh>
       <mesh geometry={padTop} rotation-x={Math.PI / 2} position={[0, deskHeight + 0.014, -0.18]} receiveShadow>
-        <meshStandardMaterial color="#2b2d33" roughness={1} bumpMap={felt} bumpScale={2.4} />
+        <meshStandardMaterial color={palette.cap} roughness={0.88} bumpMap={felt} bumpScale={0.16} />
       </mesh>
-      <Keyboard rows={homeKeyboard} position={[0, deskHeight + 0.092, -0.27]} />
+      <Keyboard legendScope="home" rows={homeKeyboard} position={[0, deskHeight + 0.092, -0.27]} />
       <Mug />
       <NotebookAndPen />
       <Mouse />

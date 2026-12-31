@@ -2,8 +2,8 @@
 
 export const colors = {
   navy: '#05080d',
-  cyan: '#6fdcff',
-  amber: '#ffa64d',
+  cyan: '#86e3ed',
+  amber: '#e8b780',
   wood: '#ffffff',
 };
 
@@ -17,6 +17,10 @@ export const deskForward = 1.5;
 export const cameraHome = { x: 0, y: 1.9, z: 4.2 };
 export const cameraTarget = { x: 0, y: 1.25, z: -1.35 };
 export const cameraFieldOfView = 40;
+
+/* The corridor you walk through first. Larger z is further from the screens. */
+export const corridor = { doorZ: 7.4, endZ: 18.4, halfWidth: 1.75, height: 3, doorHalfWidth: 1.12, doorHeight: 2.42 };
+export const cardPlace = { stand: [0, 1.36, 10.4], reader: [1.42, 1.32, 7.4] } as const;
 
 export const degrees = (value: number) => (value * Math.PI) / 180;
 

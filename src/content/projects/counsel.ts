@@ -4,7 +4,7 @@ export const project: Project = {
   slug: 'counsel',
   name: 'Counsel',
   line: 'An AI refund agent for PayPal merchants. Code decides every amount. The AI only talks.',
-  result: 'Built for the PayPal AI Global Hackathon',
+  result: '119 offline tests · 21 evaluation conversations · PayPal AI Global Hackathon',
   order: 3,
   place: 'courtroom',
   hasClip: true,

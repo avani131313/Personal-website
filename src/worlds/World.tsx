@@ -1,16 +1,22 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import '../styles/world.css';
-import { goHome, isPreview, linkTo, openWithClick } from '../address';
+import { goHome, isPreview, linkTo, openWithClick, publicFile } from '../address';
 import { projects } from '../content/projects';
 import DetectionBox from '../room/DetectionBox';
 import HideIfBroken from '../HideIfBroken';
 import SiteLinks from '../SiteLinks';
+import PaletteControl from '../room/PaletteControl';
+import KeyboardLegends from '../room/KeyboardLegends';
+import { projectKeyboard } from '../room/keyboardKeys';
 import EngineeringLog from './EngineeringLog';
 
 const WorldScene = lazy(() => import('./WorldScene'));
+const phoneQuery = window.matchMedia('(max-width: 520px)');
+const listenPhone = (callback: () => void) => { phoneQuery.addEventListener('change', callback); return () => phoneQuery.removeEventListener('change', callback); };
 
 /* A project's world: a real place with the demo on a big screen. */
 export default function World({ slug }: { slug: string }) {
+  const isPhone = useSyncExternalStore(listenPhone, () => phoneQuery.matches);
   const project = projects.find((one) => one.slug === slug)!;
   const position = projects.indexOf(project);
   const next = projects[(position + 1) % projects.length];
@@ -32,11 +38,11 @@ export default function World({ slug }: { slug: string }) {
 
   return (
     <main className="world" key={slug}>
-      <div className="world-scene" aria-hidden="true">
-        <HideIfBroken>
-          <Suspense fallback={null}><WorldScene key={slug} project={project} onOpenDemo={openDemo} /></Suspense>
+      {!isPhone && <div className="world-scene" aria-hidden="true">
+        <HideIfBroken fallback={project.hasClip ? <video className="world-fallback-clip" playsInline controls preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} /> : null}>
+          <Suspense fallback={null}><WorldScene key={slug} project={project} onOpenDemo={openDemo} /><KeyboardLegends rows={projectKeyboard(project)} scope={slug}/></Suspense>
         </HideIfBroken>
-      </div>
+      </div>}
       <DetectionBox />
 
       <div className="page-bar">
@@ -44,6 +50,7 @@ export default function World({ slug }: { slug: string }) {
         <SiteLinks current="projects" />
       </div>
 
+      {!isPhone && <div className="room-settings"><PaletteControl /></div>}
       <section className="world-words">
         <h1 ref={title} tabIndex={-1}>{project.name}</h1>
         <p className="world-line">{project.line}</p>
@@ -58,9 +65,10 @@ export default function World({ slug }: { slug: string }) {
           {project.links.map(({ label, address }) => <a key={address} href={address} target="_blank" rel="noopener">{label}</a>)}
         </div>
         {project.note && <p className="world-note">{project.note}</p>}
-        <p className="for-screen-readers">Built with {project.stack.join(', ')}.</p>
+        <ul className="world-stack"  aria-label="Technology stack">{project.stack.slice(0,6).map(tool => <li key={tool}>{tool}</li>)}{project.stack.length > 6 && <li title={project.stack.slice(6).join(', ')}>+{project.stack.length-6} more</li>}</ul><p className="for-screen-readers">Built with {project.stack.join(', ')}.</p>
       </section>
 
+      {project.hasClip && <video className="world-mobile-clip" controls playsInline preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} />}
       <EngineeringLog project={project} />
 
       <nav className="world-next" aria-label="More projects">

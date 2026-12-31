@@ -5,8 +5,9 @@ export const experience = [
     place: 'Park+',
     dates: 'Jul to Sept 2026',
     points: [
-      'Trained a 7-class model that reached 0.937 mAP@0.5 for vehicle direction and number plates.',
-      'Grew the training set from 46,141 to 454,685 labelled images.',
+      'Trained a 5-class YOLOv5 detector to 0.990 mAP@0.5, then extended it to 7 classes (0.937 mAP@0.5) through transfer learning.',
+      'Grew the training set from 46,141 to 454,685 labelled images with a three-stage auto-labelling pipeline.',
+      'Removed near-duplicates using SHA-256 and perceptual hashing with a BK-tree. Distilled a 93M-parameter vision encoder to 13.4M parameters.',
     ],
     project: 'parkplus',
   },

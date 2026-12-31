@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Mesh, Vector3 } from 'three';
 import { roomPower } from './roomPower';
 import { roomView } from './roomView';
+import { entranceStep } from './entrance';
 
 /* The thin cyan box that snaps round anything you can open, like the box a
    vision model draws. Only clickable things may use it. */
@@ -23,11 +24,11 @@ const isTouch = window.matchMedia('(hover: none)').matches;
 function screenFound(index: number): Found | null {
   const shape = screens[index];
   if (!shape || !roomView.wall[index]) return null;
-  return { shape, label: roomView.wall[index].name + ' 0.99' };
+  return { shape, label: roomView.wall[index].name };
 }
 
 function whatToShow(seconds: number, isInWorld: boolean): Found | null {
-  if (isInWorld) return hovered.thing;
+  if (isInWorld || entranceStep() !== 'done') return hovered.thing;
   if (roomView.flight > 0.02 || roomPower.room < 0.6) return null;
   if (hovered.thing) return hovered.thing;
   const place = Math.round(roomView.place);

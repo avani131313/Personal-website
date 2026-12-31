@@ -21,15 +21,16 @@ function makeRandom(seed: number) {
   return () => (value = (value * 16807) % 2147483647) / 2147483647;
 }
 
-export function woodTexture() {
+/* The pale version takes on the colour of the material, so the desk can match each theme. */
+export function woodTexture(isPale = false) {
   const random = makeRandom(11);
   return drawTexture(2048, 1024, (pen, width, height) => {
-    pen.fillStyle = '#5a382a';
+    pen.fillStyle = isPale ? '#e6d9d0' : '#5a382a';
     pen.fillRect(0, 0, width, height);
     for (let line = 0; line < 1500; line++) {
       const y = random() * height;
       const wave = 2 + random() * 7;
-      pen.strokeStyle = random() > 0.45 ? `rgba(28,15,10,${random() * 0.4})` : `rgba(168,116,84,${random() * 0.22})`;
+      pen.strokeStyle = random() > 0.45 ? `rgba(28,15,10,${random() * (isPale ? 0.2 : 0.4)})` : `rgba(168,116,84,${random() * 0.22})`;
       pen.lineWidth = 0.5 + random() * 1.8;
       pen.beginPath();
       const start = random() * width - 500;

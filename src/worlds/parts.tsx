@@ -1,6 +1,6 @@
 import { ReactNode, useMemo } from 'react';
 import { RoundedBox } from '@react-three/drei';
-import { BufferGeometry, Object3D, PlaneGeometry } from 'three';
+import { BufferGeometry, CanvasTexture, Object3D, PlaneGeometry, SRGBColorSpace } from 'three';
 
 /* Building blocks shared by the places. Sizes are in metres. "y" is the bottom of each thing. */
 type Vector = [number, number, number];
@@ -22,6 +22,27 @@ export function Pole({ radius, height, at, color = '#b7bfc7', metalness = 0.9, r
       <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} />
     </mesh>
   );
+}
+
+/* A soft patch of light, for glows on walls. */
+export function softGlow() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const pen = canvas.getContext('2d')!;
+  const glow = pen.createRadialGradient(128, 128, 0, 128, 128, 128);
+  glow.addColorStop(0, 'rgba(255,255,255,1)');
+  glow.addColorStop(0.5, 'rgba(255,255,255,0.35)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  pen.fillStyle = glow;
+  pen.fillRect(0, 0, 256, 256);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/* A thin line of light, like the ones in the corridor. */
+export function Strip({ size, at, color }: { size: Vector; at: Vector; color: string }) {
+  return <mesh position={at}><boxGeometry args={size} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>;
 }
 
 /* A panel that gives off light, like an office ceiling light. */

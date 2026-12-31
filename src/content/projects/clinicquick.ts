@@ -4,7 +4,7 @@ export const project: Project = {
   slug: 'clinicquick',
   name: 'ClinicQuick',
   line: 'An AI assistant interviews the patient. The clinic gets a clear summary.',
-  result: '1st Runner-up, PointClickCare Challenge, Hack the Valley 11',
+  result: 'First runner-up, PointClickCare Challenge, Hack the Valley 11',
   order: 1,
   place: 'hospital',
   hasClip: true,
@@ -14,7 +14,7 @@ export const project: Project = {
     { label: 'GitHub', address: 'https://github.com/avani131313/ClinicQuick-new' },
     { label: 'Devpost', address: 'https://devpost.com/software/clinicquick' },
   ],
-  note: 'I built the backend and the voice agent. All patient data is synthetic.',
+  note: 'I built the backend and the voice agent: 60+ endpoints and a 22-table PostgreSQL schema. All patient data is synthetic.',
   log: [
     { by: 'me', problem: 'Safety checks could slow the live voice', fix: 'I ran the checks and the form filling beside the audio, not in its path. A slow check never makes the voice stutter.' },
     { by: 'me', problem: 'An AI can miss an emergency', fix: 'Written rules check every message first. The AI can raise the urgency, but never lower it.' },

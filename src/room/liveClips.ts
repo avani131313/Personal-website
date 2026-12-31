@@ -26,9 +26,7 @@ export function getClip(slug: string) {
 
 /* The still picture shows until the clip has loaded. */
 const stills = new Map<string, HTMLImageElement>();
-export function getPicture(slug: string): HTMLVideoElement | HTMLImageElement | null {
-  const clip = getClip(slug);
-  if (clip.readyState >= 2) return clip;
+export function getPoster(slug: string): HTMLImageElement | null {
   let still = stills.get(slug);
   if (!still) {
     still = new Image();
@@ -36,6 +34,11 @@ export function getPicture(slug: string): HTMLVideoElement | HTMLImageElement | 
     stills.set(slug, still);
   }
   return still.complete && still.naturalWidth > 0 ? still : null;
+}
+export function getPicture(slug: string): HTMLVideoElement | HTMLImageElement | null {
+  if (calm) return getPoster(slug);
+  const clip = getClip(slug);
+  return clip.readyState >= 2 ? clip : getPoster(slug);
 }
 export const sizeOf = (picture: HTMLVideoElement | HTMLImageElement) =>
   picture instanceof HTMLVideoElement ? { width: picture.videoWidth, height: picture.videoHeight } : { width: picture.naturalWidth, height: picture.naturalHeight };

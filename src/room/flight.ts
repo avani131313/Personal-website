@@ -10,11 +10,11 @@ export function flyInto(screen: number, whenInside: () => void) {
   roomView.screen = screen;
   gsap.killTweensOf(roomView);
   if (reducedMotion()) return whenInside();
-  gsap.to(roomView, { flight: 1, duration: 1.35, ease: 'power2.inOut', onComplete: whenInside });
+  gsap.to(roomView, { flight: 1, duration: 0.95, ease: 'power2.inOut', onComplete: whenInside });
 }
 
 export function flyOut() {
   gsap.killTweensOf(roomView);
-  if (reducedMotion()) roomView.flight = 0;
-  gsap.to(roomView, { flight: 0, duration: 1.1, ease: 'power2.inOut' });
+  if (reducedMotion()) { roomView.flight = 0; return; }
+  gsap.to(roomView, { flight: 0, duration: 0.8, ease: 'power2.inOut' });
 }
