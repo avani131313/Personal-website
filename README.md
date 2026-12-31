@@ -8,4 +8,5 @@ A 3D control room built with React, Vite, TypeScript and React Three Fiber.
     npm test         # check it with Playwright
 
 Change colours, camera and screen positions in `src/room/roomSettings.ts`.
-The four pictures in `public/screens` are temporary stand-ins.
+Change the words of each project in `src/worlds/`, for example `src/worlds/clinicquick.ts`.
+Read `HANDOFF.md` for how everything fits together.

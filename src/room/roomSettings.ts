@@ -16,16 +16,19 @@ export const deskHeight = 0.75;
 export const cameraHome = { x: 0, y: 1.66, z: 2.12 };
 export const cameraTarget = { x: 0, y: 1.24, z: -1.35 };
 
+export const cameraFieldOfView = 46;
+
+export const screenHeightInRoom = 1.52;
 export const screenSize = { width: 1.42, height: 1.0 };
 
 const folder = import.meta.env.BASE_URL;
 
 /* Left to right. "glow" is the colour each screen throws into the room. */
 export const projectScreens = [
-  { name: 'ClinicQuick', image: folder + 'screens/clinicquick.webp', x: -2.084, z: -0.955, turn: 28, glow: '#a9cdf0' },
-  { name: 'RateRace', image: folder + 'screens/raterace.webp', x: -0.73, z: -1.35, turn: 5, glow: '#8fa9c4' },
-  { name: 'Counsel', image: folder + 'screens/counsel.webp', x: 0.73, z: -1.35, turn: -5, glow: '#c98a66' },
-  { name: 'Park+', image: folder + 'screens/parkplus.webp', x: 2.084, z: -0.955, turn: -28, glow: '#ffb469' },
-];
+  { slug: 'clinicquick', name: 'ClinicQuick', image: folder + 'screens/clinicquick.webp', x: -2.084, z: -0.955, turn: 28, glow: '#a9cdf0' },
+  { slug: 'raterace', name: 'RateRace', image: folder + 'screens/raterace.webp', x: -0.73, z: -1.35, turn: 5, glow: '#e0a060' },
+  { slug: 'counsel', name: 'Counsel', image: folder + 'screens/counsel.webp', x: 0.73, z: -1.35, turn: -5, glow: '#c98a66' },
+  { slug: 'parkplus', name: 'Park+', image: folder + 'screens/parkplus.webp', x: 2.084, z: -0.955, turn: -28, glow: '#ffb469' },
+] as const;
 
 export const degrees = (value: number) => (value * Math.PI) / 180;

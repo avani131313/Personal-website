@@ -1,0 +1,179 @@
+.world {
+  --darkness: 0;
+  --side: clamp(20px, 5vw, 80px);
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--navy);
+  overscroll-behavior: contain;
+}
+
+/* The room you are standing in. It stays still while the text moves over it. */
+.world-photo { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.world-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: arrive 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.world-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(5 8 13 / 0.94), rgb(5 8 13 / 0.55) 40%, transparent 72%),
+    rgb(5 8 13 / calc(0.05 + var(--darkness) * 0.85));
+}
+/* The wall screen shows the middle of the photo, so the view widens as you step through. */
+@keyframes arrive { from { transform: scale(1.25); } }
+
+.world > :not(.world-photo) { position: relative; z-index: 1; }
+
+.world > .world-bar {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 12px clamp(12px, 4vw, 64px);
+  background: rgb(5 8 13 / calc(var(--darkness) * 0.96));
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 10px;
+  background: rgb(5 8 13 / 0.82);
+  font-size: 16px;
+  text-decoration: none;
+}
+.back:hover { background: #17212c; }
+
+.world-opening {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 84svh;
+  padding: 96px var(--side) 5vh;
+}
+.world-opening h1 {
+  margin: 0;
+  font-size: clamp(48px, 8vw, 116px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.world-opening h1:focus { outline: none; }
+.world-opening p { text-shadow: 0 1px 12px rgb(5 8 13 / 0.8); }
+.world-line { max-width: 34em; margin: 18px 0 0; font-size: clamp(19px, 1.75vw, 25px); line-height: 1.4; text-wrap: pretty; }
+.world-result { margin: 12px 0 0; color: var(--light); font-size: clamp(16px, 1.25vw, 19px); font-weight: 600; line-height: 1.4; }
+
+/* The big screen on the wall of the room. */
+.display { max-width: 1120px; margin: 0 auto; padding: 0 clamp(12px, 4vw, 40px); }
+.display-glass {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: clamp(5px, 0.8vw, 10px) solid #14181d;
+  border-radius: 10px;
+  outline: 1px solid #39424c;
+  background: #000;
+  box-shadow: 0 0 120px color-mix(in srgb, var(--light) 22%, transparent), 0 30px 60px rgb(0 0 0 / 0.6);
+}
+.display-glass img, .display-glass iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.display figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 16px; color: var(--quiet-text); font-size: 16px; line-height: 1.5; }
+.display figcaption a { color: var(--text); text-underline-offset: 4px; }
+.play {
+  position: absolute;
+  bottom: clamp(10px, 2vw, 24px);
+  left: clamp(10px, 2vw, 24px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 20px 0 15px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: #0a1016;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.play:hover { background: var(--light); }
+
+.garage { position: relative; width: 100%; height: 100%; }
+.garage span { position: absolute; border: 1.5px solid var(--cyan); }
+.garage span::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: -1.5px;
+  padding: 1px 5px;
+  background: var(--cyan);
+  color: #04222e;
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.garage span[data-label='plate']::before { top: 100%; bottom: auto; }
+
+.world h2 { margin: 0; font-size: clamp(30px, 3.4vw, 48px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.08; }
+.world h3 { margin: 0; font-weight: 600; text-wrap: pretty; }
+.glance, .log, .steps, .results, .world-end { max-width: 1280px; margin: 0 auto; padding: 0 var(--side); }
+
+.glance { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 32px clamp(28px, 4vw, 64px); margin-top: clamp(72px, 11vh, 120px); }
+.glance dt { margin-bottom: 8px; color: var(--light); font-size: 17px; font-weight: 600; }
+.glance dd { margin: 0; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.5; text-wrap: pretty; }
+
+/* The log: the heading stays beside the entries while you read them. */
+.log { display: grid; grid-template-columns: minmax(220px, 1fr) 2.1fr; gap: 40px clamp(32px, 6vw, 96px); margin-top: clamp(96px, 16vh, 176px); }
+.log-heading { position: sticky; top: 96px; align-self: start; }
+.log-heading p { margin: 14px 0 0; color: var(--quiet-text); font-size: 18px; line-height: 1.5; }
+.log ol, .steps ol { margin: 0; padding: 0; list-style: none; }
+.log li { padding: 30px 0 34px; border-top: 1px solid rgb(255 255 255 / 0.18); }
+.log li:first-child { padding-top: 0; border-top: 0; }
+.log-marker { display: flex; gap: 18px; margin: 0 0 12px; color: var(--light); font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; }
+.log-marker span { color: var(--quiet-text); }
+.log h3 { font-size: clamp(21px, 1.9vw, 27px); letter-spacing: -0.012em; line-height: 1.3; }
+.log li > p:last-child { max-width: 38em; margin: 12px 0 0; color: #d3dbe2; font-size: 18px; line-height: 1.6; text-wrap: pretty; }
+
+.steps { margin-top: clamp(96px, 16vh, 176px); }
+.steps ol { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 40px; counter-reset: step; }
+.steps li { position: relative; padding: 26px 22px 0 0; border-top: 2px solid color-mix(in srgb, var(--light) 60%, transparent); }
+.steps li::before { content: ''; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--light); }
+.steps h3 { font-size: 19px; line-height: 1.3; }
+.steps p { margin: 8px 0 0; color: #d3dbe2; font-size: 17px; line-height: 1.5; }
+
+.results { margin-top: clamp(96px, 16vh, 176px); }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px clamp(28px, 4vw, 64px); margin: 40px 0 56px; }
+.numbers dt { font-size: clamp(40px, 5vw, 72px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.035em; line-height: 1; }
+.numbers dd { max-width: 20em; margin: 12px 0 0; color: #d3dbe2; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.facts { margin: 0; }
+.facts > div { display: grid; grid-template-columns: 140px 1fr; gap: 24px; padding: 18px 0; border-top: 1px solid rgb(255 255 255 / 0.18); font-size: 18px; line-height: 1.55; }
+.facts dt { color: var(--light); font-weight: 600; }
+.facts dd { max-width: 44em; margin: 0; text-wrap: pretty; }
+.world-links { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; font-size: 18px; }
+.world-opening .world-links { margin-top: 18px; }
+.world-links a, .world-end a { text-underline-offset: 5px; }
+.world-links a:hover, .world-end a:hover, .display figcaption a:hover { color: var(--light); }
+
+.world-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 80px; padding-bottom: 72px; font-size: clamp(19px, 1.7vw, 24px); }
+.world-end a { padding: 8px 0; }
+
+@media (max-width: 860px) {
+  .glance, .log, .numbers { grid-template-columns: 1fr; }
+  .log-heading { position: static; }
+  .steps ol { grid-template-columns: 1fr; margin-left: 6px; }
+  .steps li { padding: 0 0 26px 26px; border-top: 0; border-left: 2px solid color-mix(in srgb, var(--light) 60%, transparent); }
+  .steps li::before { top: 6px; left: -7px; }
+  .facts > div { grid-template-columns: 1fr; gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-photo img { animation: none; }
+}

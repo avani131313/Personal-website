@@ -61,7 +61,13 @@ One realistic, cinematic 3D AI control room that visitors go inside. Within 10 s
 4. `RoomCanvas.tsx` creates the 3D canvas, and `ControlRoom.tsx` puts the scene together.
 5. `roomPower.ts` holds numbers from 0 (off) to 1 (on). GSAP changes them, and the 3D components read them on every frame. This avoids re-rendering React 60 times a second.
 
-There is no backend, database, router or environment variable yet.
+6. `address.ts` gives each world its own address. The real site uses paths such as `/clinicquick`. A build made with `--base ./` (the shared preview) uses `#clinicquick`, because that page can't change its path.
+7. `roomView.ts` holds where the camera is: `place` (0 is the whole room, 1 to 4 are the screens) and `flight` (0 in the room, 1 inside a screen). `CameraMoves.tsx` reads it on every frame.
+8. `World.tsx` is one layout for all four worlds. Each project's words live in their own file, such as `src/worlds/clinicquick.ts`.
+
+**Download sizes (compressed):** the first page is about 71 KB of code plus the font. The 3D room (477 KB) and the worlds (7 KB plus pictures) load only when needed. A direct link to a world never loads the 3D room. Do not import `three` or `gsap` in `App.tsx`, `RoomControls.tsx`, `DetectionBox.tsx` or `roomView.ts`, or they join the first download.
+
+There is no backend, database or environment variable.
 
 ---
 
@@ -76,17 +82,26 @@ avani-website/
   playwright.config.ts     Test settings
   tsconfig.json            TypeScript settings
   vite.config.ts           Vite settings
+  vercel.json              Makes direct links work on Vercel
   public/
     favicon.svg
-    screens/               TEMPORARY pictures for the four screens
+    screens/               Pictures on the four wall screens (the middle of each world photo)
       clinicquick.webp
       raterace.webp
       counsel.webp
       parkplus.webp
+    worlds/                Full-size world photos and demo pictures
   src/
+    projects.ts            The four project names, addresses and one-line texts
+    address.ts             Page addresses and links inside the site
     main.tsx               Starts React and loads the font
-    App.tsx                Name and line, plus the 3D room
-    styles/site.css        All CSS and colour variables
+    App.tsx                Switches between the room and a world
+    styles/site.css        Room CSS and colour variables
+    styles/world.css       CSS for the four worlds
+    worlds/
+      World.tsx            The shared world layout
+      worldTypes.ts        What each world must contain
+      clinicquick.ts, raterace.ts, counsel.ts, parkplus.ts
     room/
       RoomCanvas.tsx       The canvas and starting camera
       ControlRoom.tsx      Puts the scene together
@@ -99,11 +114,17 @@ avani-website/
       Desk.tsx             Desk, pad, mug, notebook, pen and mouse
       Architecture.tsx     Floor, walls, columns, sign and haze
       Lighting.tsx         Lights and reflections
-      CameraDrift.tsx      Slight camera movement
+      roomView.ts          Where the camera is
+      flight.ts            Flying into and out of a screen
+      CameraMoves.tsx      Moves the camera every frame
+      RoomControls.tsx     Scroll, drag, arrow keys, project links and arrows
+      Detection.tsx        Works out where the cyan box goes
+      DetectionBox.tsx     The box itself (HTML)
       Effects.tsx          Bloom, vignette, grain and smoothing
       textures.ts          Wood, marble, metal and other patterns, drawn in code
   tests/
-    room.spec.ts           Two browser tests
+    room.spec.ts           Two tests for the room
+    worlds.spec.ts         Seven tests for the worlds and moving around
 ```
 
 ---
@@ -113,24 +134,28 @@ avani-website/
 - The room: desk, curved screens, wall sign, marble floor, columns, haze and lighting.
 - The opening animation, which any click or key press skips.
 - Slight camera drift with the mouse.
+- Moving along the screens by scroll, drag, swipe, arrow keys or the arrow buttons.
+- Detection boxes on the screens and on the four link keys.
+- Flying into a screen, and coming back out of the same one. The browser's back button works.
+- All four worlds, each with a demo picture, an engineering log, steps, results, limits and links.
+- Direct links: `/clinicquick`, `/raterace`, `/counsel`, `/parkplus`.
+- If the 3D fails, the project links still work.
 - Name and line in HTML, shown before the 3D loads.
 - A normal full keyboard with seven highlighted keys. LinkedIn, GitHub, Devpost and Email are the back row. About me, Résumé (the space bar) and Contact are the front row.
 - LinkedIn, GitHub, Devpost and Email keys, set up to open their links.
 - Reduced motion support for the opening, the camera and the small monitors.
-- Two Playwright tests, both passing on 31 December 2026.
-- Code is on GitHub: https://github.com/avani131313/Personal-website (branch `main`). The keyboard and this file may still need to be committed.
+- Nine Playwright tests, all passing on 31 December 2026.
+- Code is on GitHub: https://github.com/avani131313/Personal-website (branch `main`). The worlds may still need to be committed.
 
 ---
 
 ## 5. Incomplete, in priority order
 
-1. **Detection boxes and fly-through** (build step 2).
-2. **ClinicQuick world**, finished completely (step 3).
-3. **RateRace, Counsel and Park+ worlds**, reusing the ClinicQuick structure (step 4).
-4. **Keyboard panels and small monitors** (step 5): About me, Résumé, Contact, the LinkedIn reach monitor and the key click sound.
-5. **Quick view, phone version, accessibility, speed, link preview and Vercel** (step 6).
+1. **Avani's review of the worlds:** the words, the generated photos and who did what in each log.
+2. **Keyboard panels and small monitors** (step 5): About me, Résumé, Contact, the LinkedIn reach monitor and the key click sound.
+3. **Quick view, phone version, accessibility, speed, link preview and Vercel** (step 6).
 
-If time runs short, simplify the worlds in step 4. **Never cut step 6.**
+**Never cut step 6.**
 
 ### What each world needs
 
@@ -155,8 +180,9 @@ Cover what she is working on, what she wants to build next, and her interest in 
 ### Needed from Avani
 
 - Résumé PDF.
-- A demo link or video for each project.
-- Real footage or approved images for the four screens and worlds.
+- Approval of the four world photos. They are AI-generated: the hospital, auction hall and garage with Gamma, the courtroom with Canva.
+- A check of the "My work" and "With the team" labels in every engineering log.
+- Working live demos. On 31 December 2026 RateRace said "This deployment is temporarily paused", and the ClinicQuick demo sign-in stayed on "Signing in". Neither is linked until it works. The Counsel code repository is private, so it is not linked either.
 - Current LinkedIn numbers.
 - About me text, or approval of a draft.
 - What Contact should show besides email, for example a phone number. Do not add a phone number without asking.
@@ -180,6 +206,12 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 | Projects are the screens, not a key | The four screens already lead to them |
 | Name and line are HTML | They show before the 3D and work if the 3D fails |
 | Surface patterns drawn in code | No large texture files to download |
+| Worlds are real photos with HTML on top, not 3D rooms | They look real, load fast, can be read by everyone and by search engines |
+| The wall screen and its world use the same photo | The camera can fly in and the page takes over without a visible cut |
+| The engineering log comes before "How it works" | Recruiters want to see problems, decisions and trade-offs |
+| Every log entry says "My work" or "With the team" | It is honest about team projects and makes Avani's part clear |
+| The log uses words from the room: Note, Lot, Exhibit, Bay | A small link to each theme without extra decoration |
+| Almost no animation inside a world | Avani asked for this. The photo settles once, and the text stays still |
 | Simple code and plain names | Avani is learning from this code and wants to follow it |
 
 ---
@@ -188,7 +220,7 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 
 | File | Responsibility | Good to know |
 |---|---|---|
-| `App.tsx` | Name, line and loading the room | The room is inside `aria-hidden`, so screen readers and Tab cannot reach the keys yet |
+| `App.tsx` | Switches between the room and a world | The 3D room is inside `aria-hidden`. The project links beside it can be reached with Tab. The keyboard keys can't yet |
 | `roomSettings.ts` | One place to tune the look | Change camera, screen and colour values here first |
 | `roomPower.ts` | Opening animation | `switchOnRoom()` returns a clean-up function |
 | `ProjectScreens.tsx` | The four screens and the light they give off | `bend()` makes the curve. Each screen is its own group, which is a good place for hover and click |
@@ -198,7 +230,10 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 | `Desk.tsx` | Desk and objects | Includes `<Keyboard />` |
 | `Architecture.tsx` | Everything behind the desk | Built small, then enlarged by `backWall` in `roomSettings.ts` |
 | `Lighting.tsx` | Lights and reflections | `Environment` is only seen in reflections |
-| `CameraDrift.tsx` | Moves the camera every frame | It must be paused during the fly-through, or it will fight GSAP |
+| `CameraMoves.tsx` | Moves the camera every frame | The only file that touches the camera. Everything else changes `roomView` |
+| `RoomControls.tsx` | Moving along the screens | One scroll moves one screen, then settles |
+| `Detection.tsx` | Finds the thing's position in the window | Add a new clickable thing with `startDetecting` and `stopDetecting` |
+| `World.tsx` | The layout of a world | To change words, edit the project's own file instead |
 | `Effects.tsx` | Final image effects | Keep `ToneMapping` here, after `Bloom` |
 
 ---
@@ -216,28 +251,26 @@ Never invent facts, numbers, testimonials or company logos. Ask her instead.
 | Key press | Moves down 0.02, then springs back |
 | Key click | Opens the link in a new tab. Email opens the mail app |
 | Reduced motion | Opening jumps to the end, the camera stays still and the monitor lines stop |
+| Moving along | Scroll, drag, swipe, arrow keys or buttons. The camera settles in front of the nearest screen |
+| Detection box | Snaps round a hovered screen or link key, or the screen you stopped at. On touch it cycles in the whole-room view |
+| Going inside | The camera flies in for 1.35 seconds, then the page fades to the world and the photo widens |
+| Coming back | Back button, browser back or Escape. The camera comes out of the same screen in 1.1 seconds |
+| Reduced motion inside | A short fade instead of the flight |
 
 **Planned**
 
-- Hovering a screen snaps a thin cyan box around it, with a label such as "RateRace 0.99".
-- On touch screens, the boxes cycle automatically and a tap opens the project.
-- Clicking a screen flies the camera through the glass in about 1.5 seconds, then shows the world.
-- The Back button and the browser's back button both return to the room.
-- With reduced motion, use a short fade instead of the flight.
 - A soft key click sound, off by default.
 
 ---
 
 ## 9. Known problems and limits
 
-- **Temporary screen pictures:** they are cut from a concept image. The cyan boxes and the text in them are part of the picture. Replace them before launch.
 - **Three keys do nothing yet:** About me, Résumé and Contact.
 - **Speed is untested on real devices:** checks so far used still pictures from a computer without a graphics card. Test on Avani's MacBook Air and a phone.
 - **Floor reflections cost speed:** `MeshReflectorMaterial` draws the scene a second time. If the room is slow, lower its `resolution` first, then the `dpr` in `RoomCanvas.tsx`.
-- **Large 3D download:** about 1.5 MB, or 500 KB compressed. It loads after the text.
-- **Phones:** only the middle two screens fit. There is no phone version yet.
-- **No fallback:** if 3D is unavailable, visitors see only the name and line.
-- **Accessibility:** keyboard and screen reader users cannot reach the 3D keys yet.
+- **Phones:** the room shows one screen at a time and the worlds fit, but this was checked only in a simulated phone.
+- **Accessibility:** keyboard and screen reader users can reach the projects, but not the 3D keyboard keys yet.
+- **Videos in the shared preview:** they open on YouTube, because the preview can't show other sites inside it. On the real site they play in place.
 - **No link preview image yet.**
 - **The keyboard test clicks a fixed position:** `(515, 516)` in a 1400 x 790 window. Update it if the camera or keyboard moves.
 
@@ -271,11 +304,7 @@ After any visual change, also take a screenshot at 1400 x 790 and 390 x 780, and
 
 1. In Vercel, import the GitHub repository.
 2. Vercel should detect Vite. The build command is `npm run build` and the output folder is `dist`.
-3. Before adding direct links such as `/clinicquick`, create `vercel.json` in the project root. Without it, opening a direct link shows a 404 page.
-
-```json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-```
+3. `vercel.json` is already there. It makes direct links such as `/clinicquick` work.
 
 No environment variables are needed. Never commit keys or passwords.
 
@@ -283,18 +312,9 @@ No environment variables are needed. Never commit keys or passwords.
 
 ## 11. Exact next steps
 
-1. Ask Avani whether she approves the look of the room and keyboard. Make any changes she wants.
-2. Build step 2, for one screen first (ClinicQuick):
-   1. Add `address` to each entry in `projectScreens` in `src/room/roomSettings.ts`, for example `/clinicquick`.
-   2. Create `src/room/DetectionBox.tsx`: four thin cyan corner lines and a label that snap around a screen on hover.
-   3. In `src/room/ProjectScreens.tsx`, add hover and click to each screen's group.
-   4. Create `src/room/flyThrough.ts`: a GSAP animation that moves the camera from its current place to just past the clicked screen.
-   5. Make `src/room/CameraDrift.tsx` stop while the camera is flying.
-   6. Fade to a simple placeholder world with the project name and a Back button.
-   7. Update the page address when a world opens, and support the browser's back button.
-3. Repeat for the other three screens.
-4. Add tests: hovering shows the label, clicking opens the right address, and Back returns to the room.
-5. Run the build and tests, check the screenshots, then stop for Avani's review.
-6. Only then start the ClinicQuick world.
+1. Get Avani's review of the four worlds. Change words in `src/worlds/`.
+2. Build step 5: the About me, Résumé and Contact panels, then the LinkedIn reach monitor, then the key sound. Put the key links in the HTML too, so Tab can reach them.
+3. Build step 6: the Quick view page (it can reuse the content files in `src/worlds/`), the phone check, the link preview picture, then Vercel.
+4. Run the build and tests, look at the screenshots, and stop for her review after each step.
 
 **How Avani likes to work:** after each step, briefly say which tools you used, what you did and what she should do next. Always give full file paths. Keep explanations short.

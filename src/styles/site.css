@@ -41,3 +41,92 @@ body {
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.4;
 }
+
+a, button { color: inherit; font: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 3px; }
+
+.room canvas { touch-action: none; }
+
+.room-text { transition: opacity 0.3s ease-out; }
+.room-text.is-leaving { opacity: 0; pointer-events: none; }
+
+/* The cyan box that snaps round things you can open. */
+.detection-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 1.5px solid var(--cyan);
+  pointer-events: none;
+}
+.detection-box[data-label=''] { visibility: hidden; }
+.detection-box:not([data-label=''])::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: -1.5px;
+  padding: 3px 7px;
+  background: var(--cyan);
+  color: #04222e;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.project-links {
+  position: fixed;
+  top: clamp(14px, 2.6vw, 36px);
+  right: clamp(12px, 2.6vw, 40px);
+  display: flex;
+  gap: 4px;
+}
+.project-links a {
+  padding: 12px 10px;
+  color: var(--quiet-text);
+  font-size: 16px;
+  text-decoration: none;
+  text-shadow: 0 1px 8px var(--navy);
+}
+.project-links a:hover, .project-links a[aria-current] { color: var(--text); }
+.project-links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+
+.mover {
+  position: fixed;
+  bottom: clamp(10px, 2vh, 22px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 20px);
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(5 8 13 / 0.86);
+  transform: translateX(-50%);
+}
+.mover p { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0; font-size: 16px; line-height: 1.4; text-align: center; text-wrap: balance; }
+.mover p a { font-weight: 600; text-underline-offset: 4px; white-space: nowrap; }
+.mover button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+.mover button:hover { background: rgb(255 255 255 / 0.1); }
+.mover button:disabled { opacity: 0.3; cursor: default; background: none; }
+
+@media (max-width: 760px) {
+  .project-links { display: none; }
+  .mover { width: calc(100vw - 20px); justify-content: space-between; }
+}
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.15s; }
+  .room-text { transition: none; }
+}

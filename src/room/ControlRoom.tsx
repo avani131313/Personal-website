@@ -5,7 +5,8 @@ import ProjectScreens from './ProjectScreens';
 import Desk from './Desk';
 import AmbientScreens from './AmbientScreens';
 import Lighting from './Lighting';
-import CameraDrift from './CameraDrift';
+import CameraMoves from './CameraMoves';
+import { DetectionFinder } from './Detection';
 import Effects from './Effects';
 import { colors } from './roomSettings';
 
@@ -21,7 +22,8 @@ export default function ControlRoom() {
       <ProjectScreens />
       <Desk />
       <AmbientScreens />
-      <CameraDrift />
+      <CameraMoves />
+      <DetectionFinder />
       <Effects />
     </>
   );

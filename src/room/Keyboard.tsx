@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox, useCursor } from '@react-three/drei';
-import { BufferGeometry, CanvasTexture, Group, MathUtils, MeshBasicMaterial, MeshStandardMaterial, PointLight, SRGBColorSpace } from 'three';
+import { BufferGeometry, CanvasTexture, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SRGBColorSpace } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { degrees, deskHeight } from './roomSettings';
 import { roomPower } from './roomPower';
+import { startDetecting, stopDetecting } from './Detection';
 import { isHighlighted, keyboardRows, KeyInfo } from './keyboardKeys';
 
 const unit = 0.094;
@@ -64,6 +65,7 @@ function HighlightedKey({ info, x, z, width, depth }: KeyProps) {
   const [isHovered, setIsHovered] = useState(false);
   const isPressed = useRef(false);
   const cap = useRef<Group>(null!);
+  const capShape = useRef<Mesh>(null!);
   const capMaterial = useRef<MeshStandardMaterial>(null!);
   const labelMaterial = useRef<MeshBasicMaterial>(null!);
   const shape = useMemo(() => makeKeycap(width, depth), [width, depth]);
@@ -82,13 +84,13 @@ function HighlightedKey({ info, x, z, width, depth }: KeyProps) {
     <group
       ref={cap}
       position={[x, keyRestHeight, z]}
-      onPointerOver={(event) => { event.stopPropagation(); setIsHovered(true); }}
-      onPointerOut={() => { setIsHovered(false); isPressed.current = false; }}
+      onPointerOver={(event) => { event.stopPropagation(); setIsHovered(true); if (info.link) startDetecting(capShape.current, info.label + ' 0.98'); }}
+      onPointerOut={() => { setIsHovered(false); isPressed.current = false; stopDetecting(capShape.current); }}
       onPointerDown={() => { isPressed.current = true; }}
       onPointerUp={() => { isPressed.current = false; }}
-      onClick={() => { if (info.link) openLink(info.link); }}
+      onClick={(event) => { if (info.link && event.delta < 6) openLink(info.link); }}
     >
-      <mesh geometry={shape} castShadow receiveShadow>
+      <mesh ref={capShape} geometry={shape} castShadow receiveShadow>
         <meshStandardMaterial ref={capMaterial} color="#256581" roughness={0.5} emissive="#1c86b3" emissiveIntensity={0} />
       </mesh>
       <mesh position-y={keyHeight / 2 + 0.0012} rotation-x={-Math.PI / 2}>
