@@ -11,3 +11,15 @@ test('the name shows and the 3D room starts without errors', async ({ page }) =>
   await page.waitForTimeout(3000);
   expect(errors).toEqual([]);
 });
+
+test('the LinkedIn key opens LinkedIn', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1400, height: 790 });
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(5000);
+  await context.route('**linkedin.com/**', (route) => route.fulfill({ body: 'LinkedIn' }));
+
+  const newTab = context.waitForEvent('page');
+  await page.mouse.click(515, 516, { delay: 300 });
+  await expect(await newTab).toHaveURL(/linkedin\.com\/in\/avani-tiwari-uw/);
+});

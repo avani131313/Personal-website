@@ -1,0 +1,300 @@
+# Handoff: Avani's website
+
+Last updated: 31 December 2026. Written for the next AI coding assistant.
+
+**Read this first**
+
+- Step 1 of 6 is built and working. Do not rebuild it. Continue from [Exact next steps](#exact-next-steps).
+- The look is a realistic night-time control room. Do not restyle it, and do not replace it with a flat page or cartoon-like 3D.
+- Work one step at a time. Stop after each step so Avani can review it.
+- Avani still has to approve the look of step 1. Ask her before starting step 2.
+
+---
+
+## 1. Concept and design vision
+
+One realistic, cinematic 3D AI control room that visitors go inside. Within 10 seconds, a visitor should understand that Avani builds machine learning products, remember the site, and reach a project in one click.
+
+**The scene:** night, seen from just behind a desk. Four large curved screens show the four project worlds. A glowing AVANI sign hangs on a brushed metal wall. On the desk are a full keyboard with seven highlighted keys, two small monitors, a mug, a notebook, a pen and a mouse.
+
+**The idea that ties it together:** the site behaves like a live object detector, because Avani works on computer vision. Clickable things get a thin cyan box and a label, such as "RateRace 0.99". Clicking a screen flies the camera through the glass into that project's world.
+
+**Look**
+
+| Rule | Detail |
+|---|---|
+| Colours | Near-black navy `#05080d`, cyan `#6fdcff` for detection, warm amber `#ffa64d` for contrast |
+| Never use | Purple gradients, rainbow neon, low-poly or toy-like objects |
+| Materials | Brushed dark metal, glass, wood, polished marble with soft reflections, light haze |
+| Light | The screens should feel like the main light source and spill colour onto the desk |
+| Font | Inter Tight |
+| Text style | Plain and specific. No filler such as "passionate developer", and no skill percentage bars |
+
+**People:** never use 3D character models. Show people only as realistic video or images on screens, behind glass, or as layers with depth. Avani supplies or approves all footage.
+
+---
+
+## 2. Technology and architecture
+
+| Tool | Version | Used for |
+|---|---|---|
+| React, React DOM | 19.3 | Page and components |
+| Vite | 8.4 | Development server and build |
+| TypeScript | 7.1 | Types (strict mode) |
+| Three.js | 0.187.0 | 3D engine |
+| @react-three/fiber | 9.8 | Three.js written as React components |
+| @react-three/drei | 10.7 | Ready-made 3D helpers |
+| @react-three/postprocessing, postprocessing | 3.2, 6.39 | Bloom, vignette, grain, smooth edges |
+| GSAP | 3.15 | Timed animations |
+| Playwright | 1.66 | Browser tests |
+
+**Version limits**
+
+- Keep `three` below 0.188. `postprocessing` 6.39.6 does not support newer versions.
+- Keep `react` and `react-dom` below 19.4. `@react-three/fiber` 9.8 needs that.
+
+**How it fits together**
+
+1. `index.html` loads `src/main.tsx`, which shows `src/App.tsx`.
+2. `App.tsx` shows Avani's name and line as normal HTML straight away.
+3. `App.tsx` then loads the 3D room as a separate download with `lazy()`.
+4. `RoomCanvas.tsx` creates the 3D canvas, and `ControlRoom.tsx` puts the scene together.
+5. `roomPower.ts` holds numbers from 0 (off) to 1 (on). GSAP changes them, and the 3D components read them on every frame. This avoids re-rendering React 60 times a second.
+
+There is no backend, database, router or environment variable yet.
+
+---
+
+## 3. Folder structure
+
+```text
+avani-website/
+  HANDOFF.md               This file
+  README.md                Short setup notes
+  index.html               Page title, description and icon
+  package.json             Libraries and commands
+  playwright.config.ts     Test settings
+  tsconfig.json            TypeScript settings
+  vite.config.ts           Vite settings
+  public/
+    favicon.svg
+    screens/               TEMPORARY pictures for the four screens
+      clinicquick.webp
+      raterace.webp
+      counsel.webp
+      parkplus.webp
+  src/
+    main.tsx               Starts React and loads the font
+    App.tsx                Name and line, plus the 3D room
+    styles/site.css        All CSS and colour variables
+    room/
+      RoomCanvas.tsx       The canvas and starting camera
+      ControlRoom.tsx      Puts the scene together
+      roomSettings.ts      Colours, camera, sizes and positions
+      roomPower.ts         On/off values and the opening animation
+      ProjectScreens.tsx   Four large curved screens
+      Keyboard.tsx         The 3D keyboard
+      keyboardKeys.ts      Every key: names, sizes and links
+      AmbientScreens.tsx   Two small desk monitors
+      Desk.tsx             Desk, pad, mug, notebook, pen and mouse
+      Architecture.tsx     Floor, walls, columns, sign and haze
+      Lighting.tsx         Lights and reflections
+      CameraDrift.tsx      Slight camera movement
+      Effects.tsx          Bloom, vignette, grain and smoothing
+      textures.ts          Wood, marble, metal and other patterns, drawn in code
+  tests/
+    room.spec.ts           Two browser tests
+```
+
+---
+
+## 4. Completed
+
+- The room: desk, curved screens, wall sign, marble floor, columns, haze and lighting.
+- The opening animation, which any click or key press skips.
+- Slight camera drift with the mouse.
+- Name and line in HTML, shown before the 3D loads.
+- A normal full keyboard with seven highlighted keys. LinkedIn, GitHub, Devpost and Email are the back row. About me, Résumé (the space bar) and Contact are the front row.
+- LinkedIn, GitHub, Devpost and Email keys, set up to open their links.
+- Reduced motion support for the opening, the camera and the small monitors.
+- Two Playwright tests, both passing on 31 December 2026.
+- Code is on GitHub: https://github.com/avani131313/Personal-website (branch `main`). The keyboard and this file may still need to be committed.
+
+---
+
+## 5. Incomplete, in priority order
+
+1. **Detection boxes and fly-through** (build step 2).
+2. **ClinicQuick world**, finished completely (step 3).
+3. **RateRace, Counsel and Park+ worlds**, reusing the ClinicQuick structure (step 4).
+4. **Keyboard panels and small monitors** (step 5): About me, Résumé, Contact, the LinkedIn reach monitor and the key click sound.
+5. **Quick view, phone version, accessibility, speed, link preview and Vercel** (step 6).
+
+If time runs short, simplify the worlds in step 4. **Never cut step 6.**
+
+### What each world needs
+
+Every world has its own lighting, a large display with the project demo, short text and a clear way back.
+
+| World | Address | Setting | Approved facts |
+|---|---|---|---|
+| ClinicQuick | `/clinicquick` | Modern hospital with nurses and doctors | AI symptom intake that gives clinics a summary report. 1st Runner-up, PointClickCare Challenge, Hack the Valley 11. |
+| RateRace | `/raterace` | Live auction hall | Providers bid to deliver the most money to your family. 1st place and $5,000, Velocity x Stellar hackathon. |
+| Counsel | `/counsel` | Courtroom | An AI refund and dispute agent for PayPal merchants. The code decides every amount; the AI only does the talking. |
+| Park+ | `/parkplus` | Parking garage with cars being detected | Vehicle orientation and number plate detection, trained on 454,685 labelled images. The 7-class model reached 0.937 mAP@0.5. |
+
+### Small desk monitors
+
+- **Left:** LinkedIn reach: "[1,200] followers" and "posts reaching [8-13k] impressions". Ask Avani for the current numbers first.
+- **Right:** a second way to open About me.
+
+### About me
+
+Cover what she is working on, what she wants to build next, and her interest in the product side of AI. Do not use a Dubai or Canada theme.
+
+### Needed from Avani
+
+- Résumé PDF.
+- A demo link or video for each project.
+- Real footage or approved images for the four screens and worlds.
+- Current LinkedIn numbers.
+- About me text, or approval of a draft.
+- What Contact should show besides email, for example a phone number. Do not add a phone number without asking.
+- Where her work experience should appear. She first wanted an Experience key, but it is not in her final keyboard picture. One option is a section inside About me.
+
+Never invent facts, numbers, testimonials or company logos. Ask her instead.
+
+---
+
+## 6. Design decisions and why
+
+| Decision | Reason |
+|---|---|
+| One control room, not separate pages | Avani wants one memorable object that visitors go deeper into |
+| Realistic look | Earlier toy-like versions felt "Minecrafty" to her and did not say "tech" |
+| Detection boxes as the main interaction | They link the site to her machine learning work |
+| Boxes only on clickable things | A box should always mean "you can open this" |
+| No 3D people | They would look like game characters. Video and photos look real |
+| A normal full keyboard with seven highlighted keys | Avani asked for this. It looks real, and the glowing keys show what can be clicked. Keep the order from her concept picture |
+| Résumé is the space bar and glows most | It is the most important key. Cyan replaces the blue-violet in her picture, to match the room |
+| Projects are the screens, not a key | The four screens already lead to them |
+| Name and line are HTML | They show before the 3D and work if the 3D fails |
+| Surface patterns drawn in code | No large texture files to download |
+| Simple code and plain names | Avani is learning from this code and wants to follow it |
+
+---
+
+## 7. What each component does
+
+| File | Responsibility | Good to know |
+|---|---|---|
+| `App.tsx` | Name, line and loading the room | The room is inside `aria-hidden`, so screen readers and Tab cannot reach the keys yet |
+| `roomSettings.ts` | One place to tune the look | Change camera, screen and colour values here first |
+| `roomPower.ts` | Opening animation | `switchOnRoom()` returns a clean-up function |
+| `ProjectScreens.tsx` | The four screens and the light they give off | `bend()` makes the curve. Each screen is its own group, which is a good place for hover and click |
+| `Keyboard.tsx` | Draws and animates the keys | `HighlightedKey` can be clicked. `PlainKey` is decoration only. Keys with a `panel` move but do nothing on click yet |
+| `keyboardKeys.ts` | Key names, sizes and links | To change a key, edit only this file |
+| `AmbientScreens.tsx` | Small monitors | Moving lines are decoration and show no data |
+| `Desk.tsx` | Desk and objects | Includes `<Keyboard />` |
+| `Architecture.tsx` | Everything behind the desk | Built small, then enlarged by `backWall` in `roomSettings.ts` |
+| `Lighting.tsx` | Lights and reflections | `Environment` is only seen in reflections |
+| `CameraDrift.tsx` | Moves the camera every frame | It must be paused during the fly-through, or it will fight GSAP |
+| `Effects.tsx` | Final image effects | Keep `ToneMapping` here, after `Bloom` |
+
+---
+
+## 8. Animation and interaction
+
+**Built**
+
+| What | Behaviour |
+|---|---|
+| Opening | Screens switch on left to right from 0.3s, 0.45s apart, 0.55s each. The rest of the room fades in from 1.5s to 2.9s |
+| Skip | Any click or key press finishes the opening |
+| Camera | Leans up to 0.16 sideways and 0.07 up or down with the mouse, plus a very slow "breathing" movement |
+| Highlighted key hover | Dips slightly, glows brighter. The hand cursor shows only on keys with a link |
+| Key press | Moves down 0.02, then springs back |
+| Key click | Opens the link in a new tab. Email opens the mail app |
+| Reduced motion | Opening jumps to the end, the camera stays still and the monitor lines stop |
+
+**Planned**
+
+- Hovering a screen snaps a thin cyan box around it, with a label such as "RateRace 0.99".
+- On touch screens, the boxes cycle automatically and a tap opens the project.
+- Clicking a screen flies the camera through the glass in about 1.5 seconds, then shows the world.
+- The Back button and the browser's back button both return to the room.
+- With reduced motion, use a short fade instead of the flight.
+- A soft key click sound, off by default.
+
+---
+
+## 9. Known problems and limits
+
+- **Temporary screen pictures:** they are cut from a concept image. The cyan boxes and the text in them are part of the picture. Replace them before launch.
+- **Three keys do nothing yet:** About me, Résumé and Contact.
+- **Speed is untested on real devices:** checks so far used still pictures from a computer without a graphics card. Test on Avani's MacBook Air and a phone.
+- **Floor reflections cost speed:** `MeshReflectorMaterial` draws the scene a second time. If the room is slow, lower its `resolution` first, then the `dpr` in `RoomCanvas.tsx`.
+- **Large 3D download:** about 1.5 MB, or 500 KB compressed. It loads after the text.
+- **Phones:** only the middle two screens fit. There is no phone version yet.
+- **No fallback:** if 3D is unavailable, visitors see only the name and line.
+- **Accessibility:** keyboard and screen reader users cannot reach the 3D keys yet.
+- **No link preview image yet.**
+- **The keyboard test clicks a fixed position:** `(515, 516)` in a 1400 x 790 window. Update it if the camera or keyboard moves.
+
+---
+
+## 10. Setup, testing and deployment
+
+**Setup**
+
+```bash
+git clone https://github.com/avani131313/Personal-website.git
+cd Personal-website
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Avani's own copy is at `/Users/avani/projects/avani-website`.
+
+**Testing**
+
+```bash
+npm run build
+npm test
+```
+
+The tests use Google Chrome, so it must be installed. They start the finished build on port 4173. If something is already running on that port, the tests use it, so run `npm run build` first.
+
+After any visual change, also take a screenshot at 1400 x 790 and 390 x 780, and look at it.
+
+**Deployment (not done yet)**
+
+1. In Vercel, import the GitHub repository.
+2. Vercel should detect Vite. The build command is `npm run build` and the output folder is `dist`.
+3. Before adding direct links such as `/clinicquick`, create `vercel.json` in the project root. Without it, opening a direct link shows a 404 page.
+
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+```
+
+No environment variables are needed. Never commit keys or passwords.
+
+---
+
+## 11. Exact next steps
+
+1. Ask Avani whether she approves the look of the room and keyboard. Make any changes she wants.
+2. Build step 2, for one screen first (ClinicQuick):
+   1. Add `address` to each entry in `projectScreens` in `src/room/roomSettings.ts`, for example `/clinicquick`.
+   2. Create `src/room/DetectionBox.tsx`: four thin cyan corner lines and a label that snap around a screen on hover.
+   3. In `src/room/ProjectScreens.tsx`, add hover and click to each screen's group.
+   4. Create `src/room/flyThrough.ts`: a GSAP animation that moves the camera from its current place to just past the clicked screen.
+   5. Make `src/room/CameraDrift.tsx` stop while the camera is flying.
+   6. Fade to a simple placeholder world with the project name and a Back button.
+   7. Update the page address when a world opens, and support the browser's back button.
+3. Repeat for the other three screens.
+4. Add tests: hovering shows the label, clicking opens the right address, and Back returns to the room.
+5. Run the build and tests, check the screenshots, then stop for Avani's review.
+6. Only then start the ClinicQuick world.
+
+**How Avani likes to work:** after each step, briefly say which tools you used, what you did and what she should do next. Always give full file paths. Keep explanations short.
