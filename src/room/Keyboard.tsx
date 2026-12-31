@@ -9,6 +9,7 @@ import { KeyInfo, KeyRow } from './keyboardKeys';
 import { roomPower } from './roomPower';
 import { degrees } from './roomSettings';
 import { usePalette } from './palette';
+import { playKey } from './sounds';
 import { projectCover } from './projectCover';
 import { legendId } from './KeyboardLegends';
 
@@ -111,7 +112,7 @@ function Key({ info, x, z, width, depth, legend }: KeyProps) {
       if (goesSomewhere) startDetecting(capShape.current, info.label + ' 0.98');
     },
     onPointerOut: () => { setIsHovered(false); isPressed.current = false; stopDetecting(capShape.current); },
-    onPointerDown: () => { isPressed.current = true; },
+    onPointerDown: () => { isPressed.current = true; if (goesSomewhere) playKey(); },
     onPointerUp: () => { isPressed.current = false; },
     onClick: (event: { delta: number }) => { if (event.delta < 6) follow(); },
   };

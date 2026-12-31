@@ -42,11 +42,12 @@ function Camera() {
     if (Math.abs(lens.fov - wanted) > 0.01) { lens.fov = wanted; lens.updateProjectionMatrix(); }
 
     /* You step into the room, then only lean with the mouse. */
-    arrived.current = reducedMotion ? 1 : MathUtils.damp(arrived.current, 1, 2.6, Math.min(secondsPassed, 0.05));
+    arrived.current = reducedMotion ? 1 : MathUtils.damp(arrived.current, 1, 2.3, Math.min(secondsPassed, 0.05));
     const lean = reducedMotion ? 0 : 1;
     camera.position.x = MathUtils.damp(camera.position.x, pointer.x * 0.22 * lean, 2.2, secondsPassed);
     camera.position.y = MathUtils.damp(camera.position.y, 1.74 + pointer.y * 0.06 * lean, 2.2, secondsPassed);
-    camera.position.z = 3.05 - (1 - arrived.current) * 1.1;
+    /* You flew into this project's screen, so here you come out of the big screen and step back. */
+    camera.position.z = 3.05 - (1 - arrived.current) * 4.6;
     /* On narrow windows the words sit on top, so everything else moves down a little. */
     const moveDown = size.width < 520 ? 0.95 : size.width < 901 ? 0.4 : 0;
     camera.lookAt(pointer.x * 0.1 * lean, 1.2 + moveDown, -5);
@@ -116,7 +117,7 @@ export default function WorldScene({ project, onOpenDemo }: { project: Project; 
   useEffect(() => { roomPower.room = 1; }, []);
 
   return (
-    <Canvas shadows={{ type: PCFSoftShadowMap }} dpr={dpr} camera={{ position: [0, 1.66, 1.95], fov: 40, near: 0.05, far: 40 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+    <Canvas shadows={{ type: PCFSoftShadowMap }} dpr={dpr} camera={{ position: [0, 1.9, -1.5], fov: 40, near: 0.05, far: 40 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
       <Suspense fallback={null}>
         <PerformanceMonitor ms={200} iterations={6} bounds={() => [40, 200]} onDecline={onDecline}>
           <color attach="background" args={[palette.background]} />

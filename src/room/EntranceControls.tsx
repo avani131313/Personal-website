@@ -1,7 +1,9 @@
 import { PointerEvent, useEffect, useState } from 'react';
-import { linkTo, openWithClick } from '../address';
+import { linkTo, openWithClick, publicFile } from '../address';
+import { profile } from '../content/profile';
 import { EntranceStep, entranceStep, useEntrance } from './entrance';
-import PaletteControl from './PaletteControl';
+import { useReady } from './ready';
+import RoomSettings from './RoomSettings';
 import { Direction, keyDirections, pressed, stopWalking } from './walking';
 
 const loadMoves = () => import('./entranceMoves');
@@ -27,8 +29,16 @@ const keys: { direction: Direction; letter: string; arrow: string; name: string 
 /* You walk with W A S D or the arrow keys. The keys on the screen show this, and work by touch or mouse too. */
 export default function EntranceControls() {
   const step = useEntrance();
+  const isReady = useReady();
   const canWalk = step === 'walking' || step === 'card';
   const [held, setHeld] = useState<Direction[]>([]);
+  /* Once you know how to walk, the keys fade so they don't cover the corridor. */
+  const [hasWalked, setHasWalked] = useState(false);
+  useEffect(() => {
+    if (held.length === 0) return;
+    const timer = window.setTimeout(() => setHasWalked(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, [held.length]);
 
   const hold = (direction: Direction) => {
     /* So that Enter uses the card afterwards, not the last button you clicked. */
@@ -76,15 +86,22 @@ export default function EntranceControls() {
 
   return (
     <>
+      {/* While the 3D loads, the first thing you read is who this is. */}
+      <div className={isReady ? 'loading-name is-done' : 'loading-name'} aria-hidden="true">
+        <strong>{profile.name}</strong>
+        <span>{profile.line}</span>
+        <i />
+      </div>
       <nav className="entrance-links" aria-label="Skip">
-        <a href={linkTo('quick')} onClick={(event) => openWithClick(event, 'quick')}>Quick view ↗</a>
+        <a href={linkTo('quick')} onClick={(event) => openWithClick(event, 'quick')}>Recruiter view</a>
+        <a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé ↗</a>
         <button type="button" onClick={skip}>Skip entrance</button>
       </nav>
-      <div className="room-settings"><PaletteControl /></div>
+      <RoomSettings />
       <div className={canWalk ? 'walk-help' : 'walk-help is-moving'}>
-        <p aria-live="polite">{words[step]}</p>
-        {canWalk && (
-          <div className="walk-keys">
+        <p aria-live="polite">{isReady ? words[step] : 'Loading the 3D corridor'}</p>
+        {canWalk && isReady && (
+          <div className={hasWalked && !isTouch ? 'walk-keys is-known' : 'walk-keys'}>
             {keys.map(({ direction, letter, arrow, name }) => (
               <button key={direction} type="button" tabIndex={-1} aria-label={name} data-direction={direction} data-held={held.includes(direction) || undefined} {...touchActions(direction)}>
                 <span>{arrow}</span>{!isTouch && <small>{letter}</small>}

@@ -1,9 +1,10 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import '../styles/section.css';
-import { goHome, linkTo, openWithClick } from '../address';
+import { goHome, linkTo, openWithClick, publicFile } from '../address';
 import { profile } from '../content/profile';
 import { experience } from '../content/experience';
-import { skills } from '../content/skills';
+import SkillKeys from './SkillKeys';
+import PaletteControl from '../room/PaletteControl';
 import { awards, Certificate, certificates } from '../content/certifications';
 import { sections } from '../content/walls';
 import SiteLinks from '../SiteLinks';
@@ -14,10 +15,19 @@ function About() {
       <div className="about-words">
         {profile.about.map((sentence) => <p key={sentence}>{sentence}</p>)}
       </div>
+      <div>
+        {/* The same key card as in the corridor */}
+        <div className="id-card" aria-hidden="true">
+          <b>AT</b><i />
+          <strong>{profile.name}</strong>
+          <span>{profile.line}</span>
+          <small>CONTROL ROOM ACCESS</small>
+        </div>
       <dl>
         {profile.facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         <div><dt>Contact</dt><dd><a href={'mailto:' + profile.email}>{profile.email}</a></dd></div>
       </dl>
+      </div>
     </div>
   );
 }
@@ -25,31 +35,19 @@ function About() {
 function Experience() {
   return (
     <ol className="jobs">
-      {experience.map(({ role, place, dates, points, project }) => (
+      {experience.map(({ role, place, dates, points, numbers, project }) => (
         <li key={role + place}>
           <p className="job-dates">{dates}</p>
           <div>
             <h2>{role}</h2>
             <p className="job-place">{place}</p>
+            {numbers && <dl className="job-numbers">{numbers.map(({ value, label }) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>}
             <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>
-            {project && <a href={linkTo(project)} onClick={(event) => openWithClick(event, project)}>See this project</a>}
+            {project && <a href={linkTo(project)} onClick={(event) => openWithClick(event, project)} className="job-link">Step inside this project ↗</a>}
           </div>
         </li>
       ))}
     </ol>
-  );
-}
-
-function Skills() {
-  return (
-    <div className="skills">
-      {skills.map(({ group, items }) => (
-        <section key={group}>
-          <h2>{group}</h2>
-          <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
-        </section>
-      ))}
-    </div>
   );
 }
 
@@ -69,14 +67,26 @@ function CertificateList({ title, items }: { title: string; items: Certificate[]
   );
 }
 
+function BigAward({ name, from, project }: Certificate) {
+  return (
+    <a className="big-award" href={linkTo(project!)} onClick={(event) => openWithClick(event, project!)}>
+      <img src={publicFile(`live/${project}.webp`)} alt="" width="1120" height="700" />
+      <span><strong>{name}</strong>{from}</span>
+    </a>
+  );
+}
+
 const Certifications = () => (
-  <div className="certificates">
-    <CertificateList title="Awards" items={awards} />
-    <CertificateList title="Certificates" items={certificates} />
-  </div>
+  <>
+    <div className="big-awards">{awards.filter((award) => award.project).map((award) => <BigAward key={award.name} {...award} />)}</div>
+    <div className="certificates">
+      <CertificateList title="More awards" items={awards.filter((award) => !award.project)} />
+      <CertificateList title="Certificates" items={certificates} />
+    </div>
+  </>
 );
 
-const pages: Record<string, () => ReactNode> = { about: About, experience: Experience, skills: Skills, certifications: Certifications };
+const pages: Record<string, () => ReactNode> = { about: About, experience: Experience, skills: SkillKeys, certifications: Certifications };
 
 /* What you see after flying into About me, Experience, Skills or Certifications. */
 export default function SectionPage({ slug }: { slug: string }) {
@@ -102,7 +112,15 @@ export default function SectionPage({ slug }: { slug: string }) {
           <p>{section.line}</p>
         </header>
         <Content />
-        <a className="section-next" href={linkTo(next.slug)} onClick={(event) => openWithClick(event, next.slug)}>Next: {next.name}</a>
+        <footer className="section-footer">
+          <a className="section-next" href={linkTo(next.slug)} onClick={(event) => openWithClick(event, next.slug)}>Next: {next.name} →</a>
+          <nav aria-label="Contact">
+            <a href={'mailto:' + profile.email}>Email me</a>
+            <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé</a>
+          </nav>
+          <PaletteControl />
+        </footer>
       </div>
     </main>
   );

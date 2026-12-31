@@ -25,6 +25,10 @@ export type Project = {
   /* Each becomes a key on the keyboard in front of you. */
   stack: string[];
   links: { label: string; address: string }[];
+  /* The case study: why it needs to exist, what came out of it, and what it taught you. */
+  problem?: string;
+  numbers?: { value: string; label: string }[];
+  learned?: string;
   log: LogEntry[];
   /* A short note under the title, for example what is simulated. */
   note?: string;

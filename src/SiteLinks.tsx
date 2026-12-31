@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { goHome, linkTo, openWithClick } from './address';
+import { goHome, linkTo, openWithClick, publicFile } from './address';
+import { profile } from './content/profile';
 import { sections } from './content/walls';
 
 /* The menu. It is the same everywhere. "current" is the page or screen in view. */
@@ -13,7 +14,7 @@ export default function SiteLinks({ current }: { current: string }) {
         </svg>
         Home
       </a>
-      <a className="quick-link" href={linkTo('quick')} onClick={e => openWithClick(e, 'quick')}>Quick view ↗</a>
+      <a className="quick-link" href={linkTo('quick')} onClick={e => openWithClick(e, 'quick')}>Recruiter view</a>
       <button type="button" className="menu-button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>Menu</button>
       <div className={isOpen ? 'page-links is-open' : 'page-links'}>
         {sections.map(({ slug, name }) => (
@@ -21,6 +22,7 @@ export default function SiteLinks({ current }: { current: string }) {
             {name}
           </a>
         ))}
+        <a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé ↗</a>
       </div>
     </nav>
   );

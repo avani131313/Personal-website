@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { setReady } from './ready';
 import { MathUtils, Vector2, Vector3 } from 'three';
 import { entrance, entranceStep, setStep } from './entrance';
 import { distanceToCard, player, walk } from './walking';
-import { cardPlace, cameraFieldOfView, cameraHome, cameraTarget, degrees, placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
+import { cardPlace, cameraFieldOfView, cameraHome, cameraTarget, degrees, placeOnWall, screenHeightInRoom } from './roomSettings';
 import { roomView } from './roomView';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,8 +29,8 @@ function poseAt(place: number, windowShape: number): Pose {
       target: new Vector3(cameraTarget.x, cameraTarget.y, cameraTarget.z),
     };
   }
-  const { width } = placeOnWall(place - 1, roomView.wall.length);
-  const fitsHeight = (screenHeight * 1.6) / viewHeightAtOneMetre;
+  const { width, height } = placeOnWall(place - 1, roomView.wall.length);
+  const fitsHeight = (height * 1.6) / viewHeightAtOneMetre;
   const fitsWidth = (width * 1.12) / (viewHeightAtOneMetre * windowShape);
   return inFrontOf(place - 1, Math.max(fitsHeight, fitsWidth));
 }
@@ -50,7 +52,7 @@ function poseInCorridor(windowShape: number, pointer: Vector2, seconds: number):
   if (canWalk) {
     walk(seconds);
     /* On narrow windows you stop further away, so the whole card fits. */
-    const cardFits = Math.max(1.75, 0.84 / (viewHeightAtOneMetre * windowShape)) + 0.35;
+    const cardFits = Math.max(2.05, 1.1 / (viewHeightAtOneMetre * windowShape)) + 0.35;
     const isInFront = player.z > cardPlace.stand[2] - 0.2;
     const isNear = isInFront && distanceToCard() < cardFits + (step === 'card' ? 0.25 : 0);
     setStep(isNear ? 'card' : 'walking');
@@ -68,7 +70,9 @@ function poseInCorridor(windowShape: number, pointer: Vector2, seconds: number):
 }
 
 export default function CameraMoves() {
+  const pictures = useRef(0);
   useFrame(({ camera, pointer, clock, size }, secondsPassed) => {
+    if (++pictures.current === 3) setReady();
     const windowShape = size.width / size.height;
     roomView.place = reducedMotion
       ? Math.round(roomView.wantedPlace)
@@ -89,8 +93,8 @@ export default function CameraMoves() {
 
     if (roomView.flight > 0) {
       /* Close enough that the picture covers the whole window. */
-      const { width } = placeOnWall(roomView.screen, roomView.wall.length);
-      const coversHeight = screenHeight / viewHeightAtOneMetre;
+      const { width, height } = placeOnWall(roomView.screen, roomView.wall.length);
+      const coversHeight = height / viewHeightAtOneMetre;
       const coversWidth = width / (viewHeightAtOneMetre * windowShape);
       const inside = inFrontOf(roomView.screen, Math.min(coversHeight, coversWidth) * 0.94);
       pose = blend(pose, inside, roomView.flight);

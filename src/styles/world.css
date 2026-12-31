@@ -34,7 +34,7 @@
   text-decoration: none;
   transition: background-color 0.15s ease-out, transform 0.15s ease-out;
 }
-.world-actions a:hover, .world-next a:hover, .log-tab:hover { background-color: #2b3947; }
+.world-actions a:hover, .world-next a:hover, .log-tab:hover { background-color: color-mix(in srgb, var(--panel) 80%, var(--cyan)); }
 .world-actions a:active, .world-next a:active { transform: scale(0.98); }
 .world-actions .main-action { background: var(--text); color: #0a1016; }
 .world-actions .main-action:hover { background: var(--cyan); }
@@ -81,7 +81,7 @@
 .log-panel details[open] summary::after { transform: rotate(225deg); }
 .log-panel summary span { font-size: 18px; font-weight: 550; line-height: 1.35; }
 .log-panel summary small { color: var(--amber); font-size: 15px; }
-.log-panel details p { padding: 0 36px 20px 0; color: #d3dbe2; font-size: 17px; line-height: 1.55; }
+.log-panel details p { padding: 0 36px 20px 0; color: var(--quiet-text); font-size: 17px; line-height: 1.55; }
 
 .theatre { width: min(1100px, 94vw); aspect-ratio: 16 / 9; height: auto; max-height: 88vh; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 14px; background: #000; }
 .theatre::backdrop { background: rgb(3 6 10 / 0.82); }
@@ -138,3 +138,21 @@
 @media(min-width:521px) { .world-stack { display:none; } }
 .world .room-settings { top:auto; right:auto; left:var(--side); bottom:clamp(14px,2.4vh,24px); }
 @media(max-width:900px) and (min-width:521px) { .world .room-settings { left:12px; bottom:64px; } }
+
+.world-result { font-size:14px; }
+.world-note { font-size:14.5px; }
+.log-panel summary small { font-size:13px; }
+.world-stack li { font-size:13px; }
+@media(max-width:900px) { .world-line { font-size:16px; } .world-result { font-size:14px; } .world-note { font-size:14px; } }
+
+.world-numbers { display:flex; gap:8px 16px; margin-top:14px; }
+.world-numbers div { display:flex; flex-direction:column; flex:1; }
+.world-numbers dd { color:var(--text); font:700 25px/1 var(--display); letter-spacing:-.04em; }
+.world-numbers dt { margin-top:5px; color:var(--quiet-text); font-size:13px; line-height:1.25; }
+.log-tab { background:var(--cyan); color:var(--navy); font-weight:700; }
+.log-tab:hover { background-color:var(--text); }
+.case-study { display:grid; gap:16px; padding-bottom:26px; }
+.case-study dt { color:var(--amber); font:400 14px/1.3 var(--mono); }
+.case-study dd { margin-top:4px; font-size:17px; line-height:1.5; }
+.log-heading { padding:16px 0 12px; font:700 21px/1.2 var(--display); }
+@media(max-width:520px) { .world .log-tab { min-height:48px; font-size:16px; } }

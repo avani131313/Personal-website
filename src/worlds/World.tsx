@@ -5,12 +5,14 @@ import { projects } from '../content/projects';
 import DetectionBox from '../room/DetectionBox';
 import HideIfBroken from '../HideIfBroken';
 import SiteLinks from '../SiteLinks';
-import PaletteControl from '../room/PaletteControl';
+import RoomSettings from '../room/RoomSettings';
+import { canDraw3D } from '../room/ready';
 import KeyboardLegends from '../room/KeyboardLegends';
 import { projectKeyboard } from '../room/keyboardKeys';
 import EngineeringLog from './EngineeringLog';
 
 const WorldScene = lazy(() => import('./WorldScene'));
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phoneQuery = window.matchMedia('(max-width: 520px)');
 const listenPhone = (callback: () => void) => { phoneQuery.addEventListener('change', callback); return () => phoneQuery.removeEventListener('change', callback); };
 
@@ -19,6 +21,7 @@ export default function World({ slug }: { slug: string }) {
   const isPhone = useSyncExternalStore(listenPhone, () => phoneQuery.matches);
   const project = projects.find((one) => one.slug === slug)!;
   const position = projects.indexOf(project);
+  const recording = project.hasClip ? <video className="world-fallback-clip" playsInline controls muted autoPlay={!calm} loop preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} /> : null;
   const next = projects[(position + 1) % projects.length];
   const title = useRef<HTMLHeadingElement>(null!);
   const theatre = useRef<HTMLDialogElement>(null!);
@@ -39,9 +42,9 @@ export default function World({ slug }: { slug: string }) {
   return (
     <main className="world" key={slug}>
       {!isPhone && <div className="world-scene" aria-hidden="true">
-        <HideIfBroken fallback={project.hasClip ? <video className="world-fallback-clip" playsInline controls preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} /> : null}>
+        {canDraw3D ? <HideIfBroken fallback={recording}>
           <Suspense fallback={null}><WorldScene key={slug} project={project} onOpenDemo={openDemo} /><KeyboardLegends rows={projectKeyboard(project)} scope={slug}/></Suspense>
-        </HideIfBroken>
+        </HideIfBroken> : recording}
       </div>}
       <DetectionBox />
 
@@ -50,11 +53,12 @@ export default function World({ slug }: { slug: string }) {
         <SiteLinks current="projects" />
       </div>
 
-      {!isPhone && <div className="room-settings"><PaletteControl /></div>}
+      {!isPhone && <RoomSettings />}
       <section className="world-words">
         <h1 ref={title} tabIndex={-1}>{project.name}</h1>
         <p className="world-line">{project.line}</p>
         {project.result && <p className="world-result">{project.result}</p>}
+        {project.numbers && <dl className="world-numbers">{project.numbers.map(({ value, label }) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>}
         <div className="world-actions">
           {project.videoId && (
             <a className="main-action" href={videoPage} target="_blank" rel="noopener" onClick={(event) => { if (!isPreview) { event.preventDefault(); openDemo?.(); } }}>
@@ -68,7 +72,7 @@ export default function World({ slug }: { slug: string }) {
         <ul className="world-stack"  aria-label="Technology stack">{project.stack.slice(0,6).map(tool => <li key={tool}>{tool}</li>)}{project.stack.length > 6 && <li title={project.stack.slice(6).join(', ')}>+{project.stack.length-6} more</li>}</ul><p className="for-screen-readers">Built with {project.stack.join(', ')}.</p>
       </section>
 
-      {project.hasClip && <video className="world-mobile-clip" controls playsInline preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} />}
+      {isPhone && project.hasClip && <video className="world-mobile-clip" controls playsInline muted autoPlay={!calm} loop preload="metadata" poster={publicFile('live/'+slug+'.webp')} src={publicFile('live/'+slug+'.mp4')} aria-label={project.name+' recorded demo'} />}
       <EngineeringLog project={project} />
 
       <nav className="world-next" aria-label="More projects">

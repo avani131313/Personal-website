@@ -19,8 +19,8 @@ export const cameraTarget = { x: 0, y: 1.25, z: -1.35 };
 export const cameraFieldOfView = 40;
 
 /* The corridor you walk through first. Larger z is further from the screens. */
-export const corridor = { doorZ: 7.4, endZ: 23.6, halfWidth: 1.75, height: 3, doorHalfWidth: 1.12, doorHeight: 2.42 };
-export const cardPlace = { stand: [0, 1.36, 10.4], reader: [1.42, 1.32, 7.4] } as const;
+export const corridor = { doorZ: 7.4, endZ: 20.6, halfWidth: 1.75, height: 3, doorHalfWidth: 1.12, doorHeight: 2.42 };
+export const cardPlace = { stand: [0, 1.42, 10.4], reader: [1.42, 1.32, 7.4] } as const;
 
 export const degrees = (value: number) => (value * Math.PI) / 180;
 
@@ -36,11 +36,20 @@ const smallestWidth = 1.1;
 const largestWidth = 1.62;
 const gap = 0.045;
 
+/* With five screens, the middle one is larger, because Projects matters most. */
+function sizeOfScreen(index: number, count: number) {
+  if (count === 5) return index === 2 ? { width: 1.86, height: 1.4 } : { width: 1.08, height: 1.12 };
+  return { width: Math.min(largestWidth, Math.max(smallestWidth, wholeWall / count - gap)), height: screenHeight };
+}
+
 export function placeOnWall(index: number, count: number) {
-  const width = Math.min(largestWidth, Math.max(smallestWidth, wholeWall / count - gap));
-  const angle = ((index - (count - 1) / 2) * (width + gap)) / curveRadius;
+  /* Add up the widths from left to right to find the middle of this screen. */
+  const widths = Array.from({ length: count }, (_, one) => sizeOfScreen(one, count).width + gap);
+  const whole = widths.reduce((sum, width) => sum + width, 0);
+  const before = widths.slice(0, index).reduce((sum, width) => sum + width, 0);
+  const angle = (before + widths[index] / 2 - whole / 2) / curveRadius;
   return {
-    width,
+    ...sizeOfScreen(index, count),
     x: Math.sin(angle) * curveRadius,
     z: curveCentre - Math.cos(angle) * curveRadius,
     turn: -angle,

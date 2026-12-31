@@ -12,6 +12,7 @@ import { homeKeyboard } from './room/keyboardKeys';
 import { beginPortal, finishPortal, cancelPortal } from './room/portal';
 import { changeWall, roomView } from './room/roomView';
 import { entranceStep, setStep, useEntrance } from './room/entrance';
+import { canDraw3D, useReady } from './room/ready';
 import EntranceControls from './room/EntranceControls';
 
 /* The 3D room, the worlds and the pages each download only when they are needed. */
@@ -35,7 +36,8 @@ const pageOf = (address: string) => (address === 'projects' ? '' : address);
 
 export default function App() {
   const address = useAddress();
-  if (address === 'quick') return <Suspense fallback={<div className="loading-page" role="status">Loading portfolio…</div>}><QuickView /></Suspense>;
+  /* Computers that can't draw 3D get the Recruiter view instead of an empty room. */
+  if (address === 'quick' || (!canDraw3D && (address === '' || address === 'projects'))) return <Suspense fallback={<div className="loading-page" role="status">Loading portfolio…</div>}><QuickView /></Suspense>;
   return <RoomApp address={address} />;
 }
 
@@ -57,6 +59,7 @@ function RoomFooter({ isHome }: { isHome: boolean }) {
 
 function RoomApp({ address }: { address: string }) {
   const step = useEntrance();
+  const isReady = useReady();
   const [shown, setShown] = useState(() => {
     /* Only the front page has the entrance. Links to a project go straight there. */
     if (address !== '' && entranceStep() !== 'done') setStep('done');
@@ -158,7 +161,7 @@ function RoomApp({ address }: { address: string }) {
   return (
     <>
       {roomIsNeeded && (
-        <div className={step === 'done' || step === 'inside' ? 'room' : 'room is-outside'} aria-hidden="true">
+        <div className={['room', isReady && 'is-ready', step !== 'done' && step !== 'inside' && 'is-outside'].filter(Boolean).join(' ')} aria-hidden="true">
           <HideIfBroken>
             <Suspense fallback={null}>
               <RoomCanvas wall={walls[shown.wall]} isHidden={shown.page !== ''} />

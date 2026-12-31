@@ -5,7 +5,7 @@ import { goTo } from '../address';
 import { WallItem } from '../content/walls';
 import { rememberScreen, startDetecting, stopDetecting } from './Detection';
 import { roomPower } from './roomPower';
-import { placeOnWall, screenHeight, screenHeightInRoom } from './roomSettings';
+import { placeOnWall, screenHeightInRoom } from './roomSettings';
 import { roomView } from './roomView';
 import { projectCover } from './projectCover';
 import { usePalette } from './palette';
@@ -15,8 +15,7 @@ function WallScreen({ item, index, count }: { item: WallItem; index: number; cou
   const light = useRef<RectAreaLight>(null!);
   const palette = usePalette();
   const keepShape = useMemo(() => rememberScreen(index), [index]);
-  const { width, x, z, turn } = placeOnWall(index, count);
-  const height = screenHeight;
+  const { width, height, x, z, turn } = placeOnWall(index, count);
   const cover = useRef<HTMLElement | null>(null);
   useEffect(() => {
     cover.current = document.getElementById('cover-'+item.slug);
@@ -26,7 +25,7 @@ function WallScreen({ item, index, count }: { item: WallItem; index: number; cou
   // so the HTML surface and physical screen stay aligned during the flight.
   useFrame(({ camera, size }) => {
     const power = roomPower.screens[index] ?? 0;
-    light.current.intensity = power * 3.1;
+    light.current.intensity = power * 4.4;
     const element = cover.current ?? (cover.current = document.getElementById('cover-'+item.slug));
     if (!element) return;
     camera.updateMatrixWorld();

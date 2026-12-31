@@ -17,6 +17,10 @@ export const project: Project = {
   hasClip: false,
   stack: ['Python', 'React'],
   links: [{ label: 'GitHub', address: 'https://github.com/avani131313' }],
+  /* The case study. Leave out any line you don't have facts for. */
+  problem: 'Why this needs to exist.',
+  numbers: [{ value: '10', label: 'what the number means' }],
+  learned: 'What it taught you.',
   log: [
     { by: 'me', problem: 'What went wrong', fix: 'How you fixed it, in one or two sentences.' },
   ],

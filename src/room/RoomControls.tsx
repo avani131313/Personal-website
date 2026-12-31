@@ -2,8 +2,10 @@ import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { goHome, linkTo, openWithClick } from '../address';
 import { WallItem, WallName } from '../content/walls';
 import SiteLinks from '../SiteLinks';
-import PaletteControl from './PaletteControl';
+import RoomSettings from './RoomSettings';
 import { listenToPlace, moveTo, nearestPlace, roomView } from './roomView';
+
+const isTouch = window.matchMedia('(hover: none)').matches;
 
 /* Scroll, swipe, drag or use the arrow keys to move along the screens.
    When you stop, the camera settles in front of the nearest one. */
@@ -82,7 +84,7 @@ export default function RoomControls({ wall, wallName }: { wall: WallItem[]; wal
   return (
     <>
       <SiteLinks current={isProjects ? 'projects' : item?.slug ?? ''} />
-      <div className="room-settings"><PaletteControl /></div>
+      <RoomSettings />
 
       {/* The same links as the screens, for people who use the keyboard or a screen reader. */}
       <nav className="for-screen-readers" aria-label={isProjects ? 'Projects' : 'Screens'}>
@@ -98,7 +100,7 @@ export default function RoomControls({ wall, wallName }: { wall: WallItem[]; wal
         <p aria-live="polite">
           {item
             ? <a href={linkTo(item.slug)} onClick={(event) => openWithClick(event, item.slug)}>Open {item.name}</a>
-            : <span>{isProjects ? 'Pick a project to go inside' : 'Pick a screen, or scroll to move along'}</span>}
+            : <span>{isProjects ? 'Pick a project to go inside' : isTouch ? 'Pick a screen, or swipe to move along' : 'Pick a screen, or scroll to move along'}</span>}
         </p>
         <button type="button" onClick={() => moveTo(place + 1)} disabled={place === wall.length} aria-label="Next screen">
           <Arrow />

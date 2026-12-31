@@ -15,6 +15,9 @@ export const project: Project = {
     { label: 'Devpost', address: 'https://devpost.com/software/raterace' },
   ],
   note: 'I wrote the settlement contract and its 20 tests. It runs on a test network, so no real money moves.',
+  problem: 'Families lose part of every transfer to fees and exchange rates nobody explains. One provider sets the rate, and they never see a better offer.',
+  numbers: [{ value: '1st', label: 'place, and $5,000' }, { value: '20', label: 'contract tests I wrote' }, { value: '5%', label: 'penalty if a provider fails' }],
+  learned: 'Moving money on a blockchain is already cheap. The cost sits where money is converted and paid out.',
   log: [
     { by: 'me', problem: 'What if a provider is late, or lies?', fix: 'Each case has its own rule in the contract. Late means a full refund plus a 5% penalty. A dispute freezes the order.' },
     { by: 'me', problem: 'A small mistake could lose money', fix: 'One of my 20 tests runs four orders with different endings and checks that every dollar is still accounted for.' },

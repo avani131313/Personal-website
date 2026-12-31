@@ -1,12 +1,11 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { Group, Object3D, PointLight, SpotLight } from 'three';
+import { AmbientLight, Group, Object3D, PointLight, SpotLight } from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { roomPower } from './roomPower';
-import { backWall, corridor, deskForward } from './roomSettings';
+import { backWall, cardPlace, corridor, deskForward } from './roomSettings';
 import { entrance, entranceStep } from './entrance';
-import { player } from './walking';
 import { usePalette } from './palette';
 
 RectAreaLightUniformsLib.init();
@@ -15,7 +14,7 @@ function WallLight({ x }: { x: number }) {
   const palette = usePalette();
   const light = useRef<SpotLight>(null!);
   const target = useMemo(() => { const point = new Object3D(); point.position.set(x, 1.2, -4); return point; }, [x]);
-  useFrame(() => { light.current.intensity = roomPower.room * 90; });
+  useFrame(() => { light.current.intensity = roomPower.room * 125; });
   return (
     <>
       <primitive object={target} />
@@ -28,6 +27,7 @@ export default function Lighting() {
   const palette = usePalette();
   const deskLight = useRef<SpotLight>(null!);
   const warmLights = useRef<Group>(null!);
+  const ambient = useRef<AmbientLight>(null!);
   const corridorLights = useRef<Group>(null!);
   const deskTarget = useMemo(() => { const point = new Object3D(); point.position.set(0, 0.75, -0.4 + deskForward); return point; }, []);
 
@@ -35,14 +35,15 @@ export default function Lighting() {
     deskLight.current.intensity = roomPower.room * 29;
     warmLights.current.children.forEach((light, index) => { (light as PointLight).intensity = roomPower.room * (index === 0 ? 17 : 8); });
     /* These stay in the scene but off, because removing a light makes every material reload. */
-    corridorLights.current.children[2].position.z = player.z - 1.6;
+    /* The corridor is darker than the room, so the key card stands out. */
+    ambient.current.intensity = entranceStep() === 'done' ? 0.55 : 0.2 + 0.35 * entrance.enter;
     const corridorPower = entranceStep() === 'done' ? 0 : 1 - entrance.enter;
-    corridorLights.current.children.forEach((light, index) => { (light as PointLight).intensity = corridorPower * [4, 3, 7][index]; });
+    corridorLights.current.children.forEach((light, index) => { (light as PointLight).intensity = corridorPower * [5, 4, 13][index]; });
   });
 
   return (
     <>
-      <ambientLight intensity={0.75} color={palette.light} />
+      <ambientLight ref={ambient} intensity={0.2} color={palette.light} />
 
       {/* A gentle light above the desk. It gives the objects their soft shadows. */}
       <primitive object={deskTarget} />
@@ -62,7 +63,7 @@ export default function Lighting() {
       <group ref={corridorLights}>
         <pointLight position={[-0.6, 1.9, corridor.doorZ + 1.5]} color={palette.accent} distance={8} />
         <pointLight position={[0.6, 1.9, corridor.doorZ + 1.5]} color={palette.second} distance={8} />
-        <pointLight position={[0.4, 2.5, corridor.doorZ + 5.4]} color={palette.light} distance={7} />
+        <pointLight position={[0, 2.75, cardPlace.stand[2] + 0.75]} color={palette.light} distance={6} />
       </group>
 
       {/* A faint light from behind you, so dark objects keep their shape. */}

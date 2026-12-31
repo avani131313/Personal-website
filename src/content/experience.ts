@@ -5,9 +5,15 @@ export const experience = [
     place: 'Park+',
     dates: 'Jul to Sept 2026',
     points: [
-      'Trained a 5-class YOLOv5 detector to 0.990 mAP@0.5, then extended it to 7 classes (0.937 mAP@0.5) through transfer learning.',
-      'Grew the training set from 46,141 to 454,685 labelled images with a three-stage auto-labelling pipeline.',
-      'Removed near-duplicates using SHA-256 and perceptual hashing with a BK-tree. Distilled a 93M-parameter vision encoder to 13.4M parameters.',
+      'Trained a YOLOv5 vehicle detector, then extended it from 5 to 7 classes (0.937 mAP@0.5) through transfer learning.',
+      'Built the three-stage auto-labelling pipeline that grew the training set.',
+      'Removed near-duplicates using SHA-256 and perceptual hashing with a BK-tree.',
+      'Distilled a 93M-parameter vision encoder to 13.4M parameters.',
+    ],
+    numbers: [
+      { value: '454,685', label: 'labelled images, up from 46,141' },
+      { value: '0.990', label: 'mAP@0.5 on 5 vehicle classes' },
+      { value: '7x', label: 'smaller vision encoder, after distillation' },
     ],
     project: 'parkplus',
   },

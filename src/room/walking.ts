@@ -1,3 +1,4 @@
+import { playStep } from './sounds';
 import { cardPlace, corridor } from './roomSettings';
 
 /* Where you stand in the corridor, and which way you are walking. */
@@ -26,17 +27,19 @@ export function walk(seconds: number) {
   player.speedZ += (along * both * walkingSpeed - player.speedZ) * ease;
 
   const oldZ = player.z;
-  const wall = corridor.halfWidth - 0.5;
+  const wall = corridor.halfWidth - 0.45;
   player.x = Math.min(wall, Math.max(-wall, player.x + player.speedX * seconds));
   player.z = Math.min(corridor.endZ - 0.8, Math.max(corridor.doorZ + 1, player.z + player.speedZ * seconds));
 
   const [standX, , standZ] = cardPlace.stand;
-  const standDepth = 0.75, standWidth = 0.72;
+  const standDepth = 1.6, standWidth = 0.95;
   if (Math.abs(player.x - standX) < standWidth && Math.abs(player.z - standZ) < standDepth) {
     if (Math.abs(oldZ - standZ) >= standDepth) player.z = standZ + Math.sign(oldZ - standZ) * standDepth;
     else player.x = standX + (player.x < standX ? -standWidth : standWidth);
   }
+  const stepsBefore = Math.floor(player.stride / 0.72);
   player.stride += Math.hypot(player.speedX, player.speedZ) * seconds;
+  if (Math.floor(player.stride / 0.72) > stepsBefore) playStep();
 }
 
 export const distanceToCard = () => Math.hypot(player.x - cardPlace.stand[0], player.z - cardPlace.stand[2]);

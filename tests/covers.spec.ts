@@ -16,7 +16,7 @@ test('projected HTML covers are readable, palettes persist, and clicking enters 
   const cover = page.locator('#cover-skills');
   await expect(cover).toBeVisible();
   await expect(cover.locator('.cover-title')).toHaveText('Skills');
-  await expect(cover.locator('.cover-detail')).toHaveText('Computer vision, AI products, full stack');
+  await expect(cover.locator('.cover-detail')).toHaveText('Vision, AI products, full stack');
   await expect(page.locator('html')).toHaveAttribute('data-palette','solar');
   await page.getByRole('button',{name:'Aurora',exact:true}).click();
   await expect(page.locator('html')).toHaveAttribute('data-palette','aurora');
