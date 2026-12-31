@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const mainRoom = 'Pick a screen, or scroll to move along';
@@ -15,6 +16,9 @@ test('you walk to the key card with the keys, the doors open, and you reach the 
 
   await page.keyboard.down('w');
   await expect(page.getByText('Click the key card, or press Enter')).toBeVisible({ timeout: 90_000 });
+  /* If you keep holding W, you stay in front of the card. */
+  await page.waitForTimeout(3000);
+  await expect(page.getByText('Click the key card, or press Enter')).toBeVisible();
   await page.keyboard.up('w');
 
   /* You can walk away again, and the arrow keys work too. */
@@ -68,4 +72,10 @@ test('links to a project, and visitors who prefer less motion, never see the ent
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByText(mainRoom)).toBeVisible();
+});
+
+/* A Mac can't tell roomSettings.ts and RoomSettings.tsx apart, and shows a white page. */
+test('no two code files have names that differ only in capital letters', () => {
+  const names = readdirSync('src', { recursive: true }).map(String).filter((name) => /\.tsx?$/.test(name)).map((name) => name.replace(/\.tsx?$/, '').toLowerCase());
+  expect(names.length).toBe(new Set(names).size);
 });

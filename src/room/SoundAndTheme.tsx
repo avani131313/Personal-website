@@ -2,7 +2,7 @@ import PaletteControl from './PaletteControl';
 import { switchSound, useSound } from './sounds';
 
 /* The colour themes and the sound switch. */
-export default function RoomSettings() {
+export default function SoundAndTheme() {
   const isOn = useSound();
   return (
     <div className="room-settings">

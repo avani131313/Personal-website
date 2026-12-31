@@ -26,7 +26,7 @@ export function walk(seconds: number) {
   player.speedX += (across * both * walkingSpeed * 0.75 - player.speedX) * ease;
   player.speedZ += (along * both * walkingSpeed - player.speedZ) * ease;
 
-  const oldZ = player.z;
+  const oldX = player.x;
   const wall = corridor.halfWidth - 0.45;
   player.x = Math.min(wall, Math.max(-wall, player.x + player.speedX * seconds));
   player.z = Math.min(corridor.endZ - 0.8, Math.max(corridor.doorZ + 1, player.z + player.speedZ * seconds));
@@ -34,8 +34,10 @@ export function walk(seconds: number) {
   const [standX, , standZ] = cardPlace.stand;
   const standDepth = 1.6, standWidth = 0.95;
   if (Math.abs(player.x - standX) < standWidth && Math.abs(player.z - standZ) < standDepth) {
-    if (Math.abs(oldZ - standZ) >= standDepth) player.z = standZ + Math.sign(oldZ - standZ) * standDepth;
-    else player.x = standX + (player.x < standX ? -standWidth : standWidth);
+    /* If you came from the side you slide along it. Otherwise you stop in front of it. */
+    const cameFromTheSide = Math.abs(oldX - standX) >= standWidth - 0.001;
+    if (cameFromTheSide) player.x = standX + (player.x < standX ? -standWidth : standWidth);
+    else player.z = standZ + (player.z < standZ ? -standDepth : standDepth);
   }
   const stepsBefore = Math.floor(player.stride / 0.72);
   player.stride += Math.hypot(player.speedX, player.speedZ) * seconds;

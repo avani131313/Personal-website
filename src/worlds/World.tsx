@@ -5,7 +5,7 @@ import { projects } from '../content/projects';
 import DetectionBox from '../room/DetectionBox';
 import HideIfBroken from '../HideIfBroken';
 import SiteLinks from '../SiteLinks';
-import RoomSettings from '../room/RoomSettings';
+import SoundAndTheme from '../room/SoundAndTheme';
 import { canDraw3D } from '../room/ready';
 import KeyboardLegends from '../room/KeyboardLegends';
 import { projectKeyboard } from '../room/keyboardKeys';
@@ -53,7 +53,7 @@ export default function World({ slug }: { slug: string }) {
         <SiteLinks current="projects" />
       </div>
 
-      {!isPhone && <RoomSettings />}
+      {!isPhone && <SoundAndTheme />}
       <section className="world-words">
         <h1 ref={title} tabIndex={-1}>{project.name}</h1>
         <p className="world-line">{project.line}</p>

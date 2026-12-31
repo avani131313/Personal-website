@@ -3,7 +3,7 @@ import { linkTo, openWithClick, publicFile } from '../address';
 import { profile } from '../content/profile';
 import { EntranceStep, entranceStep, useEntrance } from './entrance';
 import { useReady } from './ready';
-import RoomSettings from './RoomSettings';
+import SoundAndTheme from './SoundAndTheme';
 import { Direction, keyDirections, pressed, stopWalking } from './walking';
 
 const loadMoves = () => import('./entranceMoves');
@@ -97,7 +97,7 @@ export default function EntranceControls() {
         <a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé ↗</a>
         <button type="button" onClick={skip}>Skip entrance</button>
       </nav>
-      <RoomSettings />
+      <SoundAndTheme />
       <div className={canWalk ? 'walk-help' : 'walk-help is-moving'}>
         <p aria-live="polite">{isReady ? words[step] : 'Loading the 3D corridor'}</p>
         {canWalk && isReady && (

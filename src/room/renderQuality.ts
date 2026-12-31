@@ -14,6 +14,9 @@ export function pixelRatio(level: number, width: number, height: number, native:
 /* Remembered while the site is open, so a slow computer is measured only once. */
 let foundLevel = 0;
 
+/* The first seconds are always slow because everything is loading, so they don't count. */
+const loadingTime = 6000;
+
 export function useRenderQuality() {
   const [level, setLevel] = useState(foundLevel);
   const measure = () => pixelRatio(level, window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
@@ -27,6 +30,7 @@ export function useRenderQuality() {
   }, [level]);
 
   const onDecline = () => {
+    if (performance.now() < loadingTime) return;
     foundLevel = Math.min(2, foundLevel + 1);
     setLevel(foundLevel);
   };
