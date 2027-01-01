@@ -7,10 +7,10 @@ import { moveTo } from './room/roomView';
 export const isPreview = import.meta.env.BASE_URL === './';
 export const publicFile = (path: string) => import.meta.env.BASE_URL + path;
 
-export const linkTo = (slug: string) => (isPreview ? '#' : '/') + slug;
+export const linkTo = (slug: string) => (isPreview ? '#' : import.meta.env.BASE_URL) + slug;
 
 function readAddress(): string {
-  const text = isPreview ? window.location.hash.slice(1) : window.location.pathname.replaceAll('/', '');
+  const text = isPreview ? window.location.hash.slice(1) : window.location.pathname.slice(import.meta.env.BASE_URL.length).replaceAll('/', '');
   return isKnown(text) ? text : '';
 }
 
