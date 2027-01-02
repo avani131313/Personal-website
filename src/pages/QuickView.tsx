@@ -20,8 +20,8 @@ export default function QuickView() {
     </header>
     <div className="quick-inner">
       <section className="quick-hero">
-        <p className="eyebrow">Software Engineering · University of Waterloo</p>
-        <h1>I build <em>machine learning</em> products.</h1>
+        <p className="eyebrow">Machine learning · Software Engineering, University of Waterloo</p>
+        <h1>I build what I <em>imagine.</em></h1>
         <p className="quick-lead">{profile.about[1]}</p>
         <div className="quick-actions">
           <a className="solid-link" href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">View résumé ↗</a>

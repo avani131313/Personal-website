@@ -9,7 +9,7 @@ test('the name shows and the 3D room starts without errors', async ({ page }) =>
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Avani Tiwari' })).toBeVisible();
-  await expect(page.getByText('I build machine learning products.')).toBeVisible();
+  await expect(page.getByText('I build what I imagine.')).toBeVisible();
   await expect(page.locator('canvas')).toBeVisible();
   await page.waitForTimeout(3000);
   expect(errors).toEqual([]);

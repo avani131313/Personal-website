@@ -155,7 +155,7 @@ function RoomApp({ address }: { address: string }) {
 
   const isLeaving = shown.page === '' && (pageOf(address) !== '' || wallOf(address) !== shown.wall);
   useEffect(() => {
-    if (!shown.page) document.title = shown.wall === 'projects' ? `Projects | ${profile.name}` : `${profile.name} | I build machine learning products`;
+    if (!shown.page) document.title = shown.wall === 'projects' ? `Projects | ${profile.name}` : `${profile.name} | ${profile.line.replace(".", "")}`;
   }, [shown]);
 
   return (

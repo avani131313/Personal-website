@@ -1,6 +1,6 @@
 # Avani Tiwari's portfolio
 
-**I build machine learning products.** This is my portfolio, and you can walk through it.
+**I build what I imagine.** Mostly machine learning products. This is my portfolio, and you can walk through it.
 
 ![The control room](public/preview.jpg)
 

@@ -1,7 +1,7 @@
 /* The words about Avani. Change them here. */
 export const profile = {
   name: 'Avani Tiwari',
-  line: 'I build machine learning products.',
+  line: 'I build what I imagine.',
   about: [
     'I build machine learning products, from the training data to the part people use.',
     'At Park+ I trained a vehicle detector on 454,685 images. At hackathons I turn AI into working products with a team.',
