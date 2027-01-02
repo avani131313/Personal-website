@@ -22,7 +22,7 @@ import Studio from './places/Studio';
 RectAreaLightUniformsLib.init();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* How each place is set up. "screenZ" is how far away the big screen hangs. The colours come from the chosen theme. */
+/* How each place is set up. "screenZ" is how far away the big screen hangs. The colours come from the room. */
 const places: Record<PlaceName, { Place: () => React.ReactNode; screenZ: number; screenY: number; screenWidth: number; isPlain?: boolean; shine: number; fog: number }> = {
   hospital: { Place: Hospital, screenZ: -5.35, screenY: 2.08, screenWidth: 4.4, isPlain: true, shine: 6, fog: 0.018 },
   auction: { Place: Auction, screenZ: -5, screenY: 2.12, screenWidth: 4.2, shine: 7, fog: 0.018 },

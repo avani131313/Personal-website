@@ -4,7 +4,6 @@ import { goHome, linkTo, openWithClick, publicFile } from '../address';
 import { profile } from '../content/profile';
 import { experience } from '../content/experience';
 import SkillKeys from './SkillKeys';
-import PaletteControl from '../room/PaletteControl';
 import { awards, Certificate, certificates } from '../content/certifications';
 import { sections } from '../content/walls';
 import SiteLinks from '../SiteLinks';
@@ -119,7 +118,6 @@ export default function SectionPage({ slug }: { slug: string }) {
             <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
             <a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé</a>
           </nav>
-          <PaletteControl />
         </footer>
       </div>
     </main>

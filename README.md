@@ -23,7 +23,6 @@ React, TypeScript, Vite, Three.js with React Three Fiber, GSAP and Playwright.
 - **Sharp text in 3D.** The wall screens are real HTML, placed over the 3D screens with a perspective transform.
 - **It adapts.** The site measures its own speed and lowers the picture quality on slower computers. Without 3D support, visitors get the Recruiter view.
 - **Nothing extra to download.** Wood, marble, metal and every sound are made in code.
-- **Three colour themes** recolour every material and light.
 - **Accessible.** It works by keyboard and touch, and visitors who prefer less motion skip the walk.
 
 ## Run it

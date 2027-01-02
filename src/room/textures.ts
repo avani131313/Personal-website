@@ -21,7 +21,7 @@ function makeRandom(seed: number) {
   return () => (value = (value * 16807) % 2147483647) / 2147483647;
 }
 
-/* The pale version takes on the colour of the material, so the desk can match each theme. */
+/* The pale version takes on the colour of the material, so the desk can match the room. */
 export function woodTexture(isPale = false) {
   const random = makeRandom(11);
   return drawTexture(2048, 1024, (pen, width, height) => {

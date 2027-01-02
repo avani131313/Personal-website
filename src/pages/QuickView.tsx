@@ -6,7 +6,6 @@ import { experience } from '../content/experience';
 import { skills } from '../content/skills';
 import { awards, certificates } from '../content/certifications';
 import { canDraw3D } from '../room/ready';
-import PaletteControl from '../room/PaletteControl';
 import '../styles/quick.css';
 
 export default function QuickView() {
@@ -60,7 +59,7 @@ export default function QuickView() {
       </section>
       <section className="quick-section quick-columns"><div><h2>Tools I build with</h2>{skills.map(group => <div className="quick-skill" key={group.group}><h3>{group.group}</h3><ul className="quick-tags">{group.items.map(s => <li key={s}>{s}</li>)}</ul></div>)}</div>
       <div><h2>Recognition</h2>{[...awards,...certificates].map(item => <div className="quick-award" key={item.name}><h3>{item.link ? <a href={item.link} target="_blank" rel="noopener">{item.name} ↗</a> : item.name}</h3><p>{item.from}</p></div>)}</div></section>
-      <footer className="quick-footer"><h2>Let's talk.</h2><a href={'mailto:'+profile.email}>{profile.email} ↗</a><div><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a><a href={profile.devpost}>Devpost</a><a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé</a></div><PaletteControl /></footer>
+      <footer className="quick-footer"><h2>Let's talk.</h2><a href={'mailto:'+profile.email}>{profile.email} ↗</a><div><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a><a href={profile.devpost}>Devpost</a><a href={publicFile(profile.resumeFile)} target="_blank" rel="noopener">Résumé</a></div></footer>
     </div>
   </main>;
 }

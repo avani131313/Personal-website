@@ -1,8 +1,7 @@
-import PaletteControl from './PaletteControl';
 import { switchSound, useSound } from './sounds';
 
-/* The colour themes and the sound switch. */
-export default function SoundAndTheme() {
+/* Turns the sounds on and off. */
+export default function SoundButton() {
   const isOn = useSound();
   return (
     <div className="room-settings">
@@ -12,7 +11,6 @@ export default function SoundAndTheme() {
           {isOn ? <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
         </svg>
       </button>
-      <PaletteControl />
     </div>
   );
 }

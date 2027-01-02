@@ -55,7 +55,6 @@
 .quick-hero h1 { max-width:900px; text-wrap:balance; }
 .quick-project-body .quick-note,.quick-project details,.quick-project-links,.quick-award p { font-size:15px!important; }
 .quick-project-links a,.quick-project summary { padding:6px 0; }
-.quick-footer .palette-control { justify-self:start; }
 
 /* The numbers have to be visible without scrolling, so the headline gives them room. */
 .quick-hero { padding:clamp(30px,5vh,54px) 0 30px; }

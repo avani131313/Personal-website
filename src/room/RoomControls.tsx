@@ -2,7 +2,7 @@ import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { goHome, linkTo, openWithClick } from '../address';
 import { WallItem, WallName } from '../content/walls';
 import SiteLinks from '../SiteLinks';
-import SoundAndTheme from './SoundAndTheme';
+import SoundButton from './SoundButton';
 import { listenToPlace, moveTo, nearestPlace, roomView } from './roomView';
 
 const isTouch = window.matchMedia('(hover: none)').matches;
@@ -84,7 +84,7 @@ export default function RoomControls({ wall, wallName }: { wall: WallItem[]; wal
   return (
     <>
       <SiteLinks current={isProjects ? 'projects' : item?.slug ?? ''} />
-      <SoundAndTheme />
+      <SoundButton />
 
       {/* The same links as the screens, for people who use the keyboard or a screen reader. */}
       <nav className="for-screen-readers" aria-label={isProjects ? 'Projects' : 'Screens'}>
